@@ -97,7 +97,7 @@ qtcsettings.cmake
 CMakeFiles/
 CMakeScripts/
 /tests/
-/Testing/
+Testing/
 /release/
 *_autogen/
 
@@ -145,6 +145,9 @@ runtime-verification.json
 /test-results*/
 test-artifacts/
 *.log
+
+# Temporary hand-run tests and bench scripts
+/test/local/
 
 # Local Codex workspace metadata
 /.agents/
