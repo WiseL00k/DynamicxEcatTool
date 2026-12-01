@@ -20,7 +20,8 @@ public:
         Explorer,
         DcTest,
         Ecat2Canfd,
-        Flashing
+        Flashing,
+        Imu
     };
     Q_ENUM(Mode)
 

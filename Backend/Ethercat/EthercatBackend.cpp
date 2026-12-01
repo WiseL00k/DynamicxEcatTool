@@ -19,6 +19,7 @@ EthercatBackend::EthercatBackend(QObject* parent)
     , busExplorer_(sessionCoordinator_, masterController_, this)
     , dcTest_(sessionCoordinator_, masterController_, this)
     , ecat2Canfd_(sessionCoordinator_, this)
+    , imu_(sessionCoordinator_, this)
     , damiaoMit_(sessionCoordinator_, this)
     , monitorController_(this)
     , flashService_(this)
@@ -104,6 +105,11 @@ void EthercatBackend::connectServices()
             this, [this](int count) { updateConnectionState(true, count); });
     connect(&ecat2Canfd_, &Ecat2CanfdController::sessionReleased,
             this, [this] { updateConnectionState(false, 0); });
+    connect(&imu_, &ImuController::logAppended, this, &EthercatBackend::imuLogAppended);
+    connect(&imu_, &ImuController::sessionConnected,
+            this, [this](int count) { updateConnectionState(true, count); });
+    connect(&imu_, &ImuController::sessionReleased,
+            this, [this] { updateConnectionState(false, 0); });
     connect(&damiaoMit_, &DamiaoMitController::logAppended, this, &EthercatBackend::damiaoMitLogAppended);
     connect(this, &EthercatBackend::soemErrorOccurred, &damiaoMit_, &DamiaoMitController::reportLegacyError);
     connect(&damiaoMit_, &DamiaoMitController::legacyConnectRequested, this, &EthercatBackend::enterMitSlaveDebugMode);
@@ -170,6 +176,7 @@ void EthercatBackend::refreshNics()
             busExplorer_.setNicName(nicName_);
             dcTest_.setNicName(nicName_);
             ecat2Canfd_.setNicName(nicName_);
+            imu_.setNicName(nicName_);
             damiaoMit_.setNicName(nicName_);
         }
     }
@@ -203,6 +210,7 @@ void EthercatBackend::refreshNicsAsync()
                         self->busExplorer_.setNicName(self->nicName_);
                         self->dcTest_.setNicName(self->nicName_);
                         self->ecat2Canfd_.setNicName(self->nicName_);
+                        self->imu_.setNicName(self->nicName_);
                         self->damiaoMit_.setNicName(self->nicName_);
                     }
                 }
@@ -223,6 +231,7 @@ void EthercatBackend::changedSelectedNic(const int& nicIndex)
     busExplorer_.setNicName(nicName_);
     dcTest_.setNicName(nicName_);
     ecat2Canfd_.setNicName(nicName_);
+    imu_.setNicName(nicName_);
     damiaoMit_.setNicName(nicName_);
     emit logUpdated(QStringLiteral("选择了网卡: %1").arg(QString::fromStdString(nicName_)));
 }

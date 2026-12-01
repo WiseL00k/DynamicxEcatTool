@@ -17,6 +17,7 @@ QtObject {
     signal dcLogAppended(string line)
     signal ecat2CanfdLogAppended(string line)
     signal damiaoMitLogAppended(string line)
+    signal imuLogAppended(string line)
     signal soemErrorOccurred(string message)
 
     function refreshNicsAsync() {}

@@ -31,6 +31,12 @@ add_executable(DynamicxCanfdTests ../Backend/Canfd/tests/CanfdTests.cpp)
 target_link_libraries(DynamicxCanfdTests PRIVATE Qt6::Test dynamicx_backend)
 configure_dc_test(DynamicxCanfdTests)
 
+foreach(imu_test IN ITEMS ImuMathTests ImuPipelineTests ImuControllerTests)
+    add_executable(Dynamicx${imu_test} ${imu_test}.cpp)
+    target_link_libraries(Dynamicx${imu_test} PRIVATE Qt6::Test dynamicx_backend)
+    configure_dc_test(Dynamicx${imu_test})
+endforeach()
+
 add_executable(DynamicxDamiaoMitTests DamiaoMitTests.cpp)
 target_link_libraries(DynamicxDamiaoMitTests PRIVATE Qt6::Test dynamicx_backend)
 configure_dc_test(DynamicxDamiaoMitTests)

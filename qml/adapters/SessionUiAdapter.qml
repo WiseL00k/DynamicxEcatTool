@@ -30,6 +30,7 @@ QtObject {
         if (sessionMode === "测试") return "test"
         if (sessionMode === "DC测试") return "dc"
         if (sessionMode === "ECAT2CANFD") return "ecat2canfd"
+        if (sessionMode === "IMU") return "imu"
         if (sessionMode === "调试通信") return "debug"
         if (sessionMode === "达妙电机MIT调试") return "params"
         if (sessionMode === "总线配置") return "bus"

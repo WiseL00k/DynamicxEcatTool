@@ -20,14 +20,15 @@ ApplicationWindow {
 
     property int currentPageIndex: 0
     readonly property var sessionUi: sessionAdapter
-    readonly property string currentPageKey: ["test", "dc", "ecat2canfd", "params", "bus", "debug"][currentPageIndex]
+    readonly property string currentPageKey: ["test", "dc", "ecat2canfd", "params", "bus", "debug", "imu"][currentPageIndex]
     readonly property string currentPageTitle: [
         qsTr("测试与烧录"),
         qsTr("DC 同步测试"),
         qsTr("ECAT2CANFD"),
         qsTr("达妙电机MIT调试"),
         qsTr("总线配置"),
-        qsTr("设备调试")
+        qsTr("设备调试"),
+        qsTr("IMU从站")
     ][currentPageIndex]
     readonly property bool compactWindow: width < 1120
     readonly property bool navigationCollapsed: compactWindow || appearanceSettings.navigationCollapsed
@@ -252,6 +253,18 @@ ApplicationWindow {
                     onClicked: root.currentPageIndex = 5
                 }
 
+                SideNavButton {
+                    objectName: "navigationImu"
+                    Layout.fillWidth: true
+                    theme: appTheme
+                    text: qsTr("IMU从站")
+                    iconSource: Qt.resolvedUrl("icons/imu.svg")
+                    selected: root.currentPageIndex === 6
+                    sessionOwned: sessionAdapter.sessionActive && sessionAdapter.modeKey === "imu"
+                    collapsed: root.navigationCollapsed
+                    onClicked: root.currentPageIndex = 6
+                }
+
                 Item { Layout.fillHeight: true }
 
                 StatusBadge {
@@ -423,6 +436,12 @@ ApplicationWindow {
                             onErrorRequested: function(message) {
                                 errorPopup.show(message)
                             }
+                        }
+
+                        ImuPage {
+                            theme: appTheme
+                            sessionUi: root.sessionUi
+                            controller: EthercatBackend.imu
                         }
                     }
                 }

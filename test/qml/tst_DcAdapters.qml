@@ -58,6 +58,19 @@ TestCase {
         compare(log.currentText, "")
     }
 
+    function test_imuSessionAndLateLogKeepImuDestination() {
+        const backend = createTemporaryObject(backendComponent, testCase)
+        const session = createTemporaryObject(sessionComponent, testCase, { backend: backend })
+        const log = createTemporaryObject(logComponent, testCase, { backend: backend, contextKey: "debug" })
+        backend.sessionMode = "IMU"
+        compare(session.modeKey, "imu")
+        backend.sessionMode = "空闲"
+        backend.imuLogAppended("sample processing stopped")
+        compare(log.currentText, "")
+        log.contextKey = "imu"
+        compare(log.currentText, "sample processing stopped")
+    }
+
     function test_dcLogNeverLeaksIntoSelectedUnrelatedPage() {
         const backend = createTemporaryObject(backendComponent, testCase)
         const log = createTemporaryObject(logComponent, testCase, {
