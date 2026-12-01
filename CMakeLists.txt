@@ -207,6 +207,12 @@ add_custom_command(TARGET DynamicxEcatTool POST_BUILD
         $<TARGET_FILE_DIR:DynamicxEcatTool>/release
 )
 
+# On Windows an implementation-only DLL change need not update its import
+# library. Rerun the application's staging step when the runtime itself changes.
+if(WIN32)
+    set_property(TARGET DynamicxEcatTool APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:soem_interface>")
+endif()
+
 if(WIN32)
     get_target_property(YAML_LIBRARY_TYPE yaml-cpp::yaml-cpp TYPE)
     if(YAML_LIBRARY_TYPE STREQUAL "SHARED_LIBRARY")

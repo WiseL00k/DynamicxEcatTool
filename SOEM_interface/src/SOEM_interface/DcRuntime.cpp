@@ -5,6 +5,12 @@
 #include <cmath>
 #include <exception>
 #include <stdexcept>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace soem_interface::detail {
 int64_t sync0PreheatNs(uint32_t cycleNs) {
@@ -32,17 +38,66 @@ constexpr uint16_t kInit = 1, kPreOp = 2, kSafeOp = 4, kOp = 8;
 class SteadyDcClock final : public DcClock {
     std::mutex mutex_;
     std::condition_variable condition_;
+#if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
+    HANDLE wakeEvent_ = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    HANDLE timer_ = nullptr;
+    int64_t spinTailNs_ = 0;
+
+    bool waitPrecise(int64_t deadline, const std::atomic<bool>& stop) {
+        const HANDLE handles[] = {wakeEvent_, timer_};
+        while (!stop.load()) {
+            const auto remaining = deadline - nowNs();
+            if (remaining <= 0) break;
+            if (remaining <= spinTailNs_) {
+                // The kernel has already yielded the bulk of the period. Cover
+                // its final wake-up jitter with a bounded, interruptible tail.
+                do { YieldProcessor(); } while (!stop.load() && nowNs() < deadline);
+                break;
+            }
+            LARGE_INTEGER due;
+            // Negative times are relative, in 100 ns units, independent of UTC.
+            due.QuadPart = -std::max<int64_t>(1, (remaining - spinTailNs_) / 100);
+            if (!SetWaitableTimer(timer_, &due, 0, nullptr, nullptr, FALSE)) return false;
+            const DWORD result = WaitForMultipleObjects(2, handles, FALSE, INFINITE);
+            if (result != WAIT_OBJECT_0 && result != WAIT_OBJECT_0 + 1) return false;
+            // A wake from an earlier stop can be outstanding during cleanup or
+            // on restart. Recheck the stop token and the monotonic deadline.
+        }
+        return true;
+    }
+#endif
 public:
+#if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
+    ~SteadyDcClock() override {
+        if (timer_) CloseHandle(timer_);
+        if (wakeEvent_) CloseHandle(wakeEvent_);
+    }
+    void setCyclePeriod(int64_t period) override {
+        spinTailNs_ = period <= 1000000 ? std::min<int64_t>(100000, period / 8) : 0;
+        if (spinTailNs_ && wakeEvent_ && !timer_)
+            timer_ = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                            SYNCHRONIZE | TIMER_MODIFY_STATE);
+    }
+#endif
     int64_t nowNs() override {
         return std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
     }
     void waitUntil(int64_t deadline, const std::atomic<bool>& stop) override {
+#if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
+        if (spinTailNs_ && timer_ && waitPrecise(deadline, stop)) return;
+#endif
         std::unique_lock<std::mutex> lock(mutex_);
         condition_.wait_until(lock, std::chrono::steady_clock::time_point(
             std::chrono::nanoseconds(deadline)), [&] { return stop.load(); });
     }
-    void wake() override { condition_.notify_all(); }
+    void wake() override {
+#if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
+        if (wakeEvent_) SetEvent(wakeEvent_);
+#endif
+        std::lock_guard<std::mutex> lock(mutex_);
+        condition_.notify_all();
+    }
 };
 bool allAt(const DcTestSnapshot& s, uint16_t state) {
     return !s.slaves.empty() && std::all_of(s.slaves.begin(), s.slaves.end(),
@@ -205,6 +260,7 @@ void DcRuntime::run(DcTestOptions options) {
             s.error = "周期必须为 250–1000000 μs，相移必须严格处于负周期与正周期之间。";
         } else if (!cancelled()) {
             period = options.cycleUs * 1000;
+            clock_->setCyclePeriod(period);
             s.cycleNs = static_cast<uint32_t>(period);
             s.shiftNs = static_cast<int32_t>(options.shiftUs * 1000);
             nextDeadline = clock_->nowNs();
