@@ -69,6 +69,8 @@ set(APP_QML_RESOURCES
 )
 
 set(DYNAMICX_BACKEND_SOURCES
+    Backend/Ethercat/ApplicationSession.cpp
+    Backend/Ethercat/ApplicationSession.h
     Backend/Canfd/Ecat2CanfdController.cpp
     Backend/Canfd/Ecat2CanfdController.h
     Backend/Canfd/CanfdSession.cpp
