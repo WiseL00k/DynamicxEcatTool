@@ -236,7 +236,14 @@ Pane {
                             ColumnLayout {
                                 spacing: 2
                                 Label { text: qsTr("DC SYNC0"); color: root.theme.textSecondary }
-                                Switch { objectName: "canfdDcSwitch"; text: qsTr("启用同步"); checked: root.dcEnabled; enabled: !root.running && !root.busy; onToggled: root.dcEnabled = checked }
+                                AppSwitch {
+                                    objectName: "canfdDcSwitch"
+                                    theme: root.theme
+                                    text: qsTr("启用同步")
+                                    checked: root.dcEnabled
+                                    enabled: !root.running && !root.busy
+                                    onToggled: root.dcEnabled = checked
+                                }
                             }
                             ColumnLayout {
                                 spacing: 2

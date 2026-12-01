@@ -46,7 +46,14 @@ PanelCard {
                 text: root.localEdits ? qsTr("本地草稿") : !root.liveConfiguration ? qsTr("尚未读取") : [qsTr("已应用"), qsTr("未应用"), qsTr("应用中"), qsTr("配置错误")][Number(root.liveConfiguration.status)] || qsTr("未知")
                 tone: root.localEdits ? "warning" : !root.liveConfiguration ? "neutral" : Number(root.liveConfiguration.error) !== 0 ? "danger" : root.liveConfiguration.dirty ? "warning" : "success"
             }
-            Switch { id: channelEnabled; objectName: "canfdChannelEnabled" + root.channel; text: qsTr("启用"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
+            AppSwitch {
+                id: channelEnabled
+                objectName: "canfdChannelEnabled" + root.channel
+                theme: root.theme
+                text: qsTr("启用")
+                enabled: root.editable
+                onToggled: root.configurationEdited(root.values())
+            }
         }
         GridLayout {
             columns: 2; Layout.fillWidth: true; columnSpacing: root.theme.space12; rowSpacing: root.theme.space8
