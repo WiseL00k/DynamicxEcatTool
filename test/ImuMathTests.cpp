@@ -143,7 +143,7 @@ private slots:
         ImuFusion fusion;
         fusion.update(sample, 0);
         QVERIFY(fusion.ready() && fusion.boardReady());
-        for (auto q : {fusion.complementary(), fusion.ekf()}) {
+        for (auto q : {fusion.complementary(), fusion.ekf(), fusion.mahony()}) {
             const auto angles = eulerDegrees(q);
             QVERIFY(isClose(angles[0], 30) && isClose(angles[1], -20) && isClose(angles[2], 0));
         }
@@ -165,13 +165,14 @@ private slots:
             sample.orientation = {std::cos(halfAngle), 0, 0, std::sin(halfAngle)};
             fusion.update(sample, time);
         }
-        for (auto q : {fusion.complementary(), fusion.ekf(), fusion.boardRelative()})
+        for (auto q : {fusion.complementary(), fusion.ekf(), fusion.mahony(), fusion.boardRelative()})
             QVERIFY(isClose(eulerDegrees(q)[2], 90));
         fusion.zeroReference();
-        for (auto q : {fusion.complementary(), fusion.ekf(), fusion.boardRelative()})
+        for (auto q : {fusion.complementary(), fusion.ekf(), fusion.mahony(), fusion.boardRelative()})
             QVERIFY(isClose(eulerDegrees(q)[2], 0));
         fusion.update(sample, time + Millisecond);
         QVERIFY(isClose(eulerDegrees(fusion.ekf())[2], 0.09));
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[2], 0.09));
     }
 
     void dynamicAccelerationAndMissingSamples()
@@ -183,6 +184,7 @@ private slots:
         for (int i = 1; i <= 300; ++i) fusion.update(sample, i * Millisecond);
         QVERIFY(isClose(eulerDegrees(fusion.ekf())[1], 0));
         QVERIFY(isClose(eulerDegrees(fusion.complementary())[1], 0));
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[1], 0));
         sample.angularVelocity = {Pi, 0, 0};
         sample.status = Stale;
         fusion.update(sample, 301 * Millisecond);
@@ -194,6 +196,7 @@ private slots:
         QVERIFY(isClose(eulerDegrees(fusion.complementary())[0], 0.18));
         fusion.update(sample, 311 * Millisecond);
         QVERIFY(isClose(eulerDegrees(fusion.ekf())[0], 0.18)); // duplicate time
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[0], 0.18));
         fusion.update(sample, 400 * Millisecond);
         QVERIFY(!fusion.ready()); // gap + high acceleration, wait for gravity
         sample = level();
@@ -203,18 +206,72 @@ private slots:
         QVERIFY(isClose(eulerDegrees(fusion.complementary())[0], 0));
     }
 
-    void ekfEstimatesResidualBias()
+    void lateralShakingDoesNotLeaveHeadingDrift()
     {
         ImuFusion fusion;
         ImuSample sample = level();
-        // Fixed horizontal gyro bias is observable through gravity. The simple
-        // complementary filter retains a steady-state error; the 6-state EKF learns it.
+        for (int i = 0; i <= 1000; ++i) fusion.update(sample, i * Millisecond);
+
+        // Roll and lateral acceleration change sign together. The acceleration
+        // magnitude stays below 1.05 g even though its direction is not gravity.
+        double lastRoll = 0;
+        for (int i = 1; i <= 6000; ++i) {
+            const double time = i * 0.001;
+            const double envelope = std::sin(Pi * time / 6);
+            const double motion = envelope * envelope * std::sin(2 * Pi * time);
+            const double roll = (40 * Pi / 180) * motion;
+            sample.acceleration = {Gravity * 0.30 * motion, Gravity * std::sin(roll), Gravity * std::cos(roll)};
+            sample.angularVelocity = {(roll - lastRoll) / 0.001, 0, 0};
+            fusion.update(sample, (1000 + i) * Millisecond);
+            lastRoll = roll;
+        }
+
+        sample = level();
+        for (int i = 7001; i <= 9000; ++i) fusion.update(sample, i * Millisecond);
+        const double ekfYaw = eulerDegrees(fusion.ekf())[2];
+        const double mahonyYaw = eulerDegrees(fusion.mahony())[2];
+        for (int i = 9001; i <= 13000; ++i) fusion.update(sample, i * Millisecond);
+
+        const double ekfDrift = std::remainder(eulerDegrees(fusion.ekf())[2] - ekfYaw, 360.0);
+        const double mahonyDrift = std::remainder(eulerDegrees(fusion.mahony())[2] - mahonyYaw, 360.0);
+        QVERIFY2(isClose(ekfDrift, 0, 0.5), qPrintable(QString::number(ekfDrift)));
+        QVERIFY2(isClose(mahonyDrift, 0, 0.5), qPrintable(QString::number(mahonyDrift)));
+    }
+
+    void stationaryResidualBiasComparison()
+    {
+        ImuFusion fusion;
+        ImuSample sample = level();
+        // A stationary, level sensor with a fixed horizontal gyro bias.
         sample.angularVelocity = {0.04, -0.025, 0};
         for (int i = 0; i <= 10000; ++i) fusion.update(sample, i * Millisecond);
         const auto simple = eulerDegrees(fusion.complementary());
         const auto kalman = eulerDegrees(fusion.ekf());
+        const auto mahony = eulerDegrees(fusion.mahony());
         QVERIFY(simple[0] > 0.8 && simple[1] < -0.5);
         QVERIFY(isClose(kalman[0], 0, 0.1) && isClose(kalman[1], 0, 0.1));
+        QVERIFY(isClose(mahony[0], 0, 0.02) && isClose(mahony[1], 0, 0.02));
+    }
+
+    void mahonyRetainsBiasDuringAccelerationAndClearsItOnReset()
+    {
+        ImuFusion fusion;
+        ImuSample sample = level();
+        sample.angularVelocity[0] = 0.04; // stationary sensor with residual roll gyro bias
+        constexpr auto step = 10 * Millisecond;
+        for (int i = 0; i <= 1000; ++i) fusion.update(sample, i * step);
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[0], 0, 0.02));
+
+        sample.acceleration = {0, Gravity, Gravity};
+        for (int i = 1001; i <= 1100; ++i) fusion.update(sample, i * step);
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[0], 0, 0.02));
+
+        // Start a new time series. The same gyro-only interval now starts without a learned bias.
+        sample.acceleration = {0, 0, Gravity};
+        fusion.update(sample, 0);
+        sample.acceleration = {0, Gravity, Gravity};
+        for (int i = 1; i <= 100; ++i) fusion.update(sample, i * step);
+        QVERIFY(isClose(eulerDegrees(fusion.mahony())[0], 0.04 * 180 / Pi));
     }
 
     void coupledRollAndPitchTrajectory()
@@ -232,7 +289,7 @@ private slots:
                                    Gravity * std::cos(pitch) * std::cos(roll)};
             sample.angularVelocity = {rollRate, pitchRate * std::cos(roll), -pitchRate * std::sin(roll)};
             fusion.update(sample, i * Millisecond);
-            for (auto q : {fusion.complementary(), fusion.ekf()}) {
+            for (auto q : {fusion.complementary(), fusion.ekf(), fusion.mahony()}) {
                 const auto angles = eulerDegrees(q);
                 worstError = (std::max)({worstError, std::abs(angles[0] - roll * 180 / Pi),
                                        std::abs(angles[1] - pitch * 180 / Pi), std::abs(angles[2])});

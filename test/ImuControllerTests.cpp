@@ -9,6 +9,7 @@
 #include <QtEndian>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <mutex>
 
@@ -119,7 +120,8 @@ public:
         };
         set(0, temperature);
         set(4, 1.f);
-        set(28, 9.80665f);
+        // Resting at +90 degrees roll puts gravity on the sensor's Y axis.
+        set(24, 9.80665f);
         image[44] = status;
         inputs_(cycle);
         ++snapshot_.cycleCount;
@@ -186,6 +188,14 @@ private slots:
             QCOMPARE(device->lastDc.load(), dc);
             device->send(26.5f, 3, 5); // Valid measurement with a latched historical fault.
             QTRY_COMPARE(imu.sample().value("temperature").toDouble(), 26.5);
+            QVERIFY(imu.sample().value("poseReady").toBool());
+            const auto q = imu.sample().value("mahony").toList();
+            QCOMPARE(q.size(), 4);
+            QVERIFY(std::abs(q[0].toDouble() - std::sqrt(0.5)) < 1e-6);
+            QVERIFY(std::abs(q[1].toDouble() - std::sqrt(0.5)) < 1e-6);
+            const auto angles = imu.sample().value("mahonyEuler").toList();
+            QCOMPARE(angles.size(), 3);
+            QVERIFY(std::abs(angles[0].toDouble() - 90.0) < 1e-6);
             device->send(99.f, 1, 1);
             QTest::qWait(80);
             QCOMPARE(imu.sample().value("temperature").toDouble(), 26.5);

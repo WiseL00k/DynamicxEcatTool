@@ -104,6 +104,7 @@ void ImuPipeline::run()
             if (next.poseReady) {
                 next.complementary = fusion.complementary();
                 next.ekf = fusion.ekf();
+                next.mahony = fusion.mahony();
             }
             if (next.boardReady) next.board = fusion.boardRelative();
         }

@@ -18,18 +18,25 @@ public:
     bool boardReady() const { return boardReady_; }
     Quaternion complementary() const;
     Quaternion ekf() const;
+    Quaternion mahony() const;
     Quaternion boardRelative() const;
 
 private:
     void initialize(const Vec3& up);
-    void updateEkf(const Vec3& gyro, const Vec3& up, double dt, bool correctTilt);
+    bool updateStationarity(const Vec3& gyro, const Vec3& up, double magnitude, double dt);
+    void updateEkf(const Vec3& gyro, const Vec3& up, double dt, bool stationary);
+    void updateMahony(const Vec3& gyro, const Vec3& up, double dt, bool stationary);
     using Covariance = std::array<std::array<double, 6>, 6>;
     Covariance covariance_{};
     Vec3 gyroBias_{};
+    Vec3 mahonyBias_{};
+    Vec3 stationaryUp_{};
+    double stationarySeconds_{};
     Quaternion comp_{1, 0, 0, 0};
     Quaternion ekf_{1, 0, 0, 0};
+    Quaternion mahony_{1, 0, 0, 0};
     Quaternion board_{1, 0, 0, 0};
-    double compReference_{}, ekfReference_{}, boardReference_{};
+    double compReference_{}, ekfReference_{}, mahonyReference_{}, boardReference_{};
     std::int64_t lastValidNs_{};
     bool initialized_{}, haveTimestamp_{}, interrupted_{};
     bool boardReady_{}, haveBoardReference_{};

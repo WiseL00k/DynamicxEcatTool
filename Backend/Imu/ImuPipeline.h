@@ -11,7 +11,7 @@ namespace Backend::imu {
 
 struct PipelineSnapshot {
     ImuSample sample{};
-    Quaternion complementary{}, ekf{}, board{};
+    Quaternion complementary{}, ekf{}, mahony{}, board{};
     bool hasSample{false}, valid{false}, poseReady{false}, boardReady{false};
     int64_t hostTimeNs{0};
     uint64_t goodFrames{0}, queueDrops{0}, discontinuities{0};

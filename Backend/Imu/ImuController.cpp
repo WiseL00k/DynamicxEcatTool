@@ -364,9 +364,10 @@ void ImuController::refresh()
         sample_ = {{"temperature",data.sample.temperature},{"status",int(data.sample.status)},
                    {"acceleration",acceleration},{"angularVelocity",angularVelocity},
                    {"orientation",values(data.sample.orientation)},{"complementary",values(data.complementary)},
-                   {"ekf",values(data.ekf)},{"boardRelative",values(data.board)},
+                   {"ekf",values(data.ekf)},{"mahony",values(data.mahony)},{"boardRelative",values(data.board)},
                    {"complementaryEuler",values(imu::eulerDegrees(data.complementary))},
-                   {"ekfEuler",values(imu::eulerDegrees(data.ekf))},{"boardEuler",values(imu::eulerDegrees(data.board))},
+                   {"ekfEuler",values(imu::eulerDegrees(data.ekf))},{"mahonyEuler",values(imu::eulerDegrees(data.mahony))},
+                   {"boardEuler",values(imu::eulerDegrees(data.board))},
                    {"poseReady",data.poseReady},{"boardReady",data.boardReady},{"valid",valid},{"historical",false}};
         if (valid && data.hostTimeNs != lastHistoryNs_) {
             if (historyEpochNs_ < 0) historyEpochNs_ = data.hostTimeNs;
