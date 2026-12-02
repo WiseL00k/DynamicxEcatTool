@@ -186,7 +186,15 @@ ColumnLayout {
             }
             Flow {
                 Layout.fillWidth: true; spacing: root.theme.space8
-                Switch { id: periodic; objectName: "dmPeriodicSwitch"; visible: root.canfd; text: qsTr("周期发送"); checked: false; enabled: !root.targetLocked && !root.busy }
+                AppSwitch {
+                    id: periodic
+                    objectName: "dmPeriodicSwitch"
+                    theme: root.theme
+                    visible: root.canfd
+                    text: qsTr("周期发送")
+                    checked: false
+                    enabled: !root.targetLocked && !root.busy
+                }
                 AppSpinBox { theme: root.theme; id: interval; objectName: "dmIntervalInput"; visible: root.canfd && periodic.checked; from: 1; to: 1000000000; value: 2000; stepSize: root.cycleUs; editable: true; implicitWidth: 150; implicitHeight: root.theme.controlHeight; enabled: !root.targetLocked && !root.busy }
                 Label { visible: root.canfd && periodic.checked; height: root.theme.controlHeight; verticalAlignment: Text.AlignVCenter; text: qsTr("μs · 实际 %1 μs").arg(root.actualIntervalUs); color: root.theme.textMuted; font.pixelSize: root.theme.fontBodySmall }
                 AppButton {

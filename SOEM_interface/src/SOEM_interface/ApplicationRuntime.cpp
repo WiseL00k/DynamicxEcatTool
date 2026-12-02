@@ -166,6 +166,7 @@ void ApplicationRuntime::run(ApplicationRunOptions options, PrepareOutputs prepa
             options.shiftUs <= -options.cycleUs || options.shiftUs >= options.cycleUs) {
             s.error = "周期必须为 250–1000000 μs，相移必须严格处于负周期与正周期之间。";
         } else if (!stopRequested_) {
+            clock_->setCyclePeriod(period);
             s.cycleNs = static_cast<uint32_t>(period);
             s.shiftNs = static_cast<int32_t>(options.shiftUs * 1000);
             attempted = true;

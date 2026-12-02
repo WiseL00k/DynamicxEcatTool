@@ -27,10 +27,13 @@ set(APP_QML_FILES
     qml/components/AppButton.qml
     qml/components/AppTextField.qml
     qml/components/AppSpinBox.qml
+    qml/components/AppSwitch.qml
     qml/components/AppComboBox.qml
     qml/components/CanfdChannelConfig.qml
     qml/components/CanfdPdoView.qml
     qml/components/FlashProgressView.qml
+    qml/components/ImuOrientation.qml
+    qml/components/ImuTrend.qml
     qml/components/LogDock.qml
     qml/components/NicSelector.qml
     qml/components/PanelCard.qml
@@ -42,6 +45,7 @@ set(APP_QML_FILES
     qml/pages/DebugPage.qml
     qml/pages/DcTestPage.qml
     qml/pages/Ecat2CanfdPage.qml
+    qml/pages/ImuPage.qml
     qml/pages/ParamsConfigPage.qml
     qml/pages/TestPage.qml
     qml/panels/MITConfigPanel.qml
@@ -62,6 +66,7 @@ set(APP_QML_RESOURCES
     icons/test.svg
     icons/debug.svg
     icons/dc.svg
+    icons/imu.svg
     icons/motor.svg
     icons/bus.svg
     icons/terminal.svg
@@ -70,6 +75,18 @@ set(APP_QML_RESOURCES
 )
 
 set(DYNAMICX_BACKEND_SOURCES
+    Backend/Ethercat/ApplicationSession.cpp
+    Backend/Ethercat/ApplicationSession.h
+    Backend/Imu/ImuController.cpp
+    Backend/Imu/ImuController.h
+    Backend/Imu/ImuProtocol.cpp
+    Backend/Imu/ImuProtocol.h
+    Backend/Imu/ImuFusion.cpp
+    Backend/Imu/ImuFusion.h
+    Backend/Imu/ImuMailbox.cpp
+    Backend/Imu/ImuMailbox.h
+    Backend/Imu/ImuPipeline.cpp
+    Backend/Imu/ImuPipeline.h
     Backend/Canfd/Ecat2CanfdController.cpp
     Backend/Canfd/Ecat2CanfdController.h
     Backend/Canfd/CanfdSession.cpp
@@ -205,6 +222,12 @@ add_custom_command(TARGET DynamicxEcatTool POST_BUILD
         $<TARGET_FILE:soem_interface>
         $<TARGET_FILE_DIR:DynamicxEcatTool>/release
 )
+
+# On Windows an implementation-only DLL change need not update its import
+# library. Rerun the application's staging step when the runtime itself changes.
+if(WIN32)
+    set_property(TARGET DynamicxEcatTool APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:soem_interface>")
+endif()
 
 if(WIN32)
     get_target_property(YAML_LIBRARY_TYPE yaml-cpp::yaml-cpp TYPE)

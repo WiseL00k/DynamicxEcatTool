@@ -90,6 +90,8 @@ QString BusSessionCoordinator::displayName(Mode mode)
         return QStringLiteral("DC测试");
     case Mode::Ecat2Canfd:
         return QStringLiteral("ECAT2CANFD");
+    case Mode::Imu:
+        return QStringLiteral("IMU");
     case Mode::Flashing:
         return QStringLiteral("固件或EEPROM烧录");
     }

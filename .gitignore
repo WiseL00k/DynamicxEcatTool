@@ -74,7 +74,8 @@ qtcsettings.cmake
 *.Debug
 *.Release
 
-# Python byte code
+# Python byte code and cache directories
+__pycache__/
 *.pyc
 
 # Binaries
@@ -97,7 +98,7 @@ qtcsettings.cmake
 CMakeFiles/
 CMakeScripts/
 /tests/
-/Testing/
+Testing/
 /release/
 *_autogen/
 
@@ -144,7 +145,11 @@ runtime-verification.json
 /_ui-preview*/
 /test-results*/
 test-artifacts/
+ctest-results.xml
 *.log
+
+# Temporary hand-run tests and bench scripts
+/test/local/
 
 # Local Codex workspace metadata
 /.agents/
