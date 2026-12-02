@@ -92,6 +92,7 @@ TestCase {
     }
     function test_attitudeSourcesAndHistory() {
         compare(child("imuEuler0_0").text,"—")
+        compare(child("imuEuler3_0").text,"—")
         compare(child("accelerationValue0").text,"—")
         controller.start(1000,false); controller.populate()
         compare(child("imuEuler0_0").text,"16.5°")
@@ -100,6 +101,18 @@ TestCase {
         compare(page.selectedPose,controller.sample.ekf)
         child("imuSource").activated(2)
         compare(page.selectedPose,controller.sample.boardRelative)
+        const source = child("imuSource")
+        mouseClick(source)
+        tryCompare(source.popup,"opened",true)
+        const option = source.popup.contentItem.itemAtIndex(3)
+        compare(option.text, "主机 Mahony")
+        mouseClick(option)
+        compare(source.currentIndex,3)
+        compare(child("imuOrientation").orientation,controller.sample.mahony)
+        verify(child("imuOrientation").ready)
+        compare(child("imuEuler3_0").text,"16.7°")
+        compare(child("imuEuler3_1").text,"-13.0°")
+        compare(child("imuEuler3_2").text,"21.9°")
         const headingReset = child("imuZeroButton")
         verify(headingReset.enabled)
         compare(headingReset.variant, "secondary")
@@ -109,6 +122,7 @@ TestCase {
         controller.stop()
         verify(page.historical); verify(!headingReset.enabled)
         compare(child("imuEuler0_0").text,"16.5°")
+        compare(child("imuEuler3_0").text,"16.7°")
         mouseClick(child("imuTab2"))
         compare(child("imuDcState").value,"—")
     }
@@ -140,6 +154,9 @@ TestCase {
         if (data.wide) {
             tryVerify(() => attitude.height > 250
                 && attitude.mapToItem(page, attitude.width, 0).x < gyro.mapToItem(page, 0, 0).x)
+            page.height = 582
+            const lastAngle = child("imuEuler3_2")
+            tryVerify(() => lastAngle.mapToItem(page, 0, lastAngle.height).y <= page.height)
         } else {
             const gyroStart = gyro.mapToItem(page, 0, 0)
             const poseBottom = attitude.mapToItem(page, 0, attitude.height)

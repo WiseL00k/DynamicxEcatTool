@@ -17,7 +17,12 @@ Rectangle {
     property int gyroDraft: -1
     readonly property var accelRanges: [2, 4, 8, 16]
     readonly property var gyroRanges: [250, 500, 1000, 2000]
-    readonly property var sourceNames: [qsTr("互补滤波"), qsTr("主机 EKF"), qsTr("板载融合")]
+    readonly property var sources: [
+        { label: qsTr("互补滤波"), pose: "complementary", euler: "complementaryEuler", ready: "poseReady" },
+        { label: qsTr("主机 EKF"), pose: "ekf", euler: "ekfEuler", ready: "poseReady" },
+        { label: qsTr("板载融合"), pose: "boardRelative", euler: "boardEuler", ready: "boardReady" },
+        { label: qsTr("主机 Mahony"), pose: "mahony", euler: "mahonyEuler", ready: "poseReady" }
+    ]
     readonly property var sample: visible && controller ? controller.sample : ({})
     readonly property var diagnostics: visible && controller ? controller.diagnostics : ({})
     readonly property var traces: visible && viewIndex === 0 && controller ? controller.history : []
@@ -32,8 +37,9 @@ Rectangle {
     readonly property bool live: running && sample.valid === true && !sample.historical
     readonly property bool historical: sample.historical === true || (hasSample && !running)
     readonly property bool wideLayout: workspace.width >= 730
-    readonly property bool selectedReady: sourceIndex === 2 ? sample.boardReady === true : sample.poseReady === true
-    readonly property var selectedPose: sample[["complementary","ekf","boardRelative"][sourceIndex]] || []
+    readonly property var selectedSource: sources[sourceIndex]
+    readonly property var selectedPose: sample[selectedSource.pose] || []
+    readonly property bool selectedReady: sample[selectedSource.ready] === true && selectedPose.length === 4
     onConfirmedAccelChanged: accelDraft = accelRanges.indexOf(confirmedAccel)
     onConfirmedGyroChanged: gyroDraft = gyroRanges.indexOf(confirmedGyro)
     onViewIndexChanged: workspace.contentY = 0
@@ -196,7 +202,7 @@ Rectangle {
                         theme: page.theme; Layout.fillWidth: true; padding: page.theme.space12
                         Layout.minimumWidth: 0
                         Layout.preferredHeight: page.wideLayout
-                            ? Math.max(290, Math.min(480, workspace.height - comparison.implicitHeight - page.theme.space8))
+                            ? Math.max(270, Math.min(480, workspace.height - comparison.implicitHeight - page.theme.space8))
                             : 322
                         ColumnLayout {
                             anchors.fill: parent; spacing: page.theme.space8
@@ -205,7 +211,7 @@ Rectangle {
                                 Heading { text: qsTr("传感器姿态") }
                                 Item { Layout.fillWidth: true }
                                 AppComboBox {
-                                    objectName: "imuSource"; theme: page.theme; model: page.sourceNames
+                                    objectName: "imuSource"; theme: page.theme; model: page.sources.map(source => source.label)
                                     Accessible.name: qsTr("姿态显示来源")
                                     currentIndex: page.sourceIndex; onActivated: index => page.sourceIndex = index
                                     implicitHeight: page.theme.controlHeightSmall
@@ -228,10 +234,10 @@ Rectangle {
                     }
                     PanelCard {
                         id: comparison
-                        theme: page.theme; Layout.fillWidth: true; padding: page.theme.space10
+                        theme: page.theme; Layout.fillWidth: true; padding: page.theme.space8
                         Layout.minimumWidth: 0
                         ColumnLayout {
-                            anchors.fill: parent; spacing: page.theme.space4
+                            anchors.fill: parent; spacing: page.theme.space2
                             RowLayout {
                                 Heading { text: qsTr("姿态对照") }
                                 Item { Layout.fillWidth: true }
@@ -255,20 +261,21 @@ Rectangle {
                                 }
                             }
                             Repeater {
-                                model: 3
+                                model: page.sources
                                 delegate: Rectangle {
                                     id: poseRow
                                     required property int index
-                                    readonly property bool ready: index === 2 ? page.sample.boardReady === true : page.sample.poseReady === true
-                                    readonly property var angles: page.sample[["complementaryEuler","ekfEuler","boardEuler"][index]] || []
-                                    Layout.fillWidth: true; implicitHeight: 26
+                                    required property var modelData
+                                    readonly property var angles: page.sample[modelData.euler] || []
+                                    readonly property bool ready: page.sample[modelData.ready] === true && angles.length === 3
+                                    Layout.fillWidth: true; implicitHeight: 24
                                     color: index === page.sourceIndex ? page.theme.selectedBackground : page.theme.surfaceMuted
                                     radius: page.theme.radiusSmall
                                     Behavior on color { ColorAnimation { duration: page.theme.animationNormal } }
                                     RowLayout {
                                         anchors.fill: parent; anchors.margins: 4
                                         Text {
-                                            Layout.fillWidth: true; Layout.preferredWidth: 72; text: page.sourceNames[poseRow.index]
+                                            Layout.fillWidth: true; Layout.preferredWidth: 72; text: poseRow.modelData.label
                                             color: poseRow.index === page.sourceIndex ? page.theme.accentText : page.theme.textSecondary
                                             font.pixelSize: page.theme.fontBodySmall; font.weight: Font.DemiBold
                                         }

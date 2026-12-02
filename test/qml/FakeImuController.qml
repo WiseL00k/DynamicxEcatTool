@@ -30,8 +30,9 @@ QtObject {
         sample = {status:1, valid:true, temperature:26.83,
             acceleration:[1.84,-3.43,8.99],angularVelocity:[0.11,0.35,-0.27],
             orientation:[.961,.155,-.076,.215],boardRelative:[.961,.155,-.076,.215],
-            complementary:[.96,.165,-.082,.212],ekf:[.96,.16,-.08,.211],
+            complementary:[.96,.165,-.082,.212],ekf:[.96,.16,-.08,.211],mahony:[.962,.16,-.083,.207],
             complementaryEuler:[16.5,-13.3,22.1],ekfEuler:[16.2,-13.1,21.8],boardEuler:[16.0,-12.8,22.3],
+            mahonyEuler:[16.7,-13.0,21.9],
             poseReady:true,boardReady:true,historical:false}
         diagnostics = {wkc:3, expectedWkc:3, receivedHz:998, sensorHz:999, dcEnabled:true,dcVerified:true}
         const data = []
