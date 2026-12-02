@@ -74,7 +74,8 @@ qtcsettings.cmake
 *.Debug
 *.Release
 
-# Python byte code
+# Python byte code and cache directories
+__pycache__/
 *.pyc
 
 # Binaries
@@ -144,6 +145,7 @@ runtime-verification.json
 /_ui-preview*/
 /test-results*/
 test-artifacts/
+ctest-results.xml
 *.log
 
 # Temporary hand-run tests and bench scripts
