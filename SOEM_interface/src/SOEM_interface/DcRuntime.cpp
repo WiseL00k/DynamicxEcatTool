@@ -95,6 +95,8 @@ public:
 #if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
         if (wakeEvent_) SetEvent(wakeEvent_);
 #endif
+        // Serialize notification with the waiter's predicate check and unlock.
+        // The caller sets its atomic stop flag before entering this method.
         std::lock_guard<std::mutex> lock(mutex_);
         condition_.notify_all();
     }
