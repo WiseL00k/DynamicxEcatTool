@@ -19,7 +19,9 @@ public:
         MitDebug,
         Explorer,
         DcTest,
-        Flashing
+        Ecat2Canfd,
+        Flashing,
+        Imu
     };
     Q_ENUM(Mode)
 
