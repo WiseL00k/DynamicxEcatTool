@@ -6,12 +6,13 @@ DynamicxEcatTool 是一款 EtherCAT 上位机调试工具，用于台架联调�
 
 | 功能 | 能做什么 |
 | --- | --- |
-| 测试与烧录 | 检查周期通信和工作计数器，烧录 EEPROM HEX 或通过 FoE 下载固件 BIN |
-| 总线配置 | 用 ESI 匹配在线从站，查看 AL 状态、PDO 映射和 CoE 对象字典，读写 SDO |
-| DC 同步测试 | 设定 SYNC0 周期与偏移，查看从站回读、主机周期和超期统计 |
-| ECAT2CANFD | 配置多从站双 CAN 通道，发送和查看 CAN 报文，监视双向 PDO |
-| 电机调试 | 通过 MIT 从站或 ECAT2CANFD 调试达妙电机，从 YAML 加载设备配置并查看电机在线状态 |
-| IMU 从站 | 采集 MPU6050 温度、加速度与角速度，可配置量程并比较四种姿态来源 |
+| [测试与烧录](docs/usage.md#测试与烧录) | 检查周期通信和工作计数器，烧录 EEPROM HEX 或通过 FoE 下载固件 BIN |
+| [总线配置](docs/usage.md#总线配置) | 用 ESI 匹配在线从站，查看 AL 状态、PDO 映射和 CoE 对象字典，读写 SDO |
+| [DC 同步测试](docs/usage.md#dc-同步测试) | 设定 SYNC0 周期与偏移，查看从站回读、主机周期和超期统计 |
+| [ECAT2CANFD](docs/usage.md#ecat2canfd) | 配置多从站双 CAN 通道，发送和查看 CAN 报文，监视双向 PDO |
+| [达妙电机 MIT 调试](docs/usage.md#达妙电机-mit-调试) | 通过 MIT 从站或 ECAT2CANFD 调试达妙电机 |
+| [设备调试](docs/usage.md#设备调试) | 从 YAML 加载设备配置并查看电机和 IMU 在线状态 |
+| [IMU 从站](docs/usage.md#imu-从站) | 采集 MPU6050 温度、加速度与角速度，可配置量程并比较四种姿态来源 |
 
 ## 快速开始
 
