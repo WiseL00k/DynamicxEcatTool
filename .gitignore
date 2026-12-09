@@ -150,6 +150,7 @@ ctest-results.xml
 
 # Temporary hand-run tests and bench scripts
 /test/local/
+/agent/local/
 
 # Local Codex workspace metadata
 /.agents/

@@ -21,7 +21,7 @@ Ubuntu 安装包按 20.04 LTS、24.04 LTS 分别构建，提供 AppImage 和 deb
 
 ## 目录结构
 
-- `tutorial/`：**软件使用简单教程  <==**
+- [旧版教程与截图](agent/archive/tutorial/)已归档，供开发时查阅。
 - `App/`：应用启动逻辑，包括字体选择与 QML 上下文注册
 - `Backend/`：后端业务逻辑；`Config` 负责配置解析，`Ethercat` 负责主站、从站与 SDO 控制，`Monitor` 负责在线状态监控，`Flash` 负责 EEPROM/固件烧录，`Models`、`Network`、`Commands` 分别提供数据模型、网卡服务与电机命令封装
 - `SOEM_interface/`：对 SOEM 的主站总线、从站基类、错误处理与工具接口进行封装
