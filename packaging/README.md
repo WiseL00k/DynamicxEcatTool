@@ -17,7 +17,7 @@ Ubuntu 24.04 原生构建的程序可能依赖较新 glibc 和 libstdc++，无�
 
 GitHub 已退役 Ubuntu 20.04 托管 runner；两套任务均由 `ubuntu-24.04` runner 启动对应 Ubuntu 容器。Qt 6.8.3 与 yaml-cpp 0.9.0 分别在目标容器从固定源码提交构建，缓存不跨 Ubuntu 版本复用。Qt、QML、业务动态库、ESI 与示例配置一并打包；Linux 使用 SOEM 的原生 raw socket，无需 Npcap。
 
-流程：安装依赖 → 构建或恢复本系统的 Qt/yaml-cpp → Release 编译 → 现有 6 项 CTest → linuxdeploy 扫描 `qml/` 部署 → AppImage 与 deb → 上传安装包、`SHA256SUMS` 和 `build-info.json` → 干净同版本容器安装 deb、验证两种载荷启动和 deb 卸载。离屏启动不执行 EtherCAT 实机通信。桌面显示、FUSE 挂载、网卡通信与升级仍需实机验收。
+流程：安装依赖 → 构建或恢复本系统的 Qt/yaml-cpp → Release 编译 → CTest → linuxdeploy 扫描 `qml/` 部署 → AppImage 与 deb → 上传安装包、`SHA256SUMS` 和 `build-info.json` → 干净同版本容器安装 deb、验证两种载荷启动和 deb 卸载。离屏启动不执行 EtherCAT 实机通信。桌面显示、FUSE 挂载、网卡通信与升级仍需实机验收。
 
 从 **Actions → Ubuntu CI → 对应运行 → Artifacts** 下载带 `ubuntu20.04` 或 `ubuntu24.04` 的附件，保留 14 天。发布附件只包含两个安装包、校验文件与清单，不自动创建 GitHub Release。检查成功需同时查看 Build and Package 与 Clean Install Test；当前 master 必需检查仍为 Windows，未自动增加 Linux 合并门槛。
 
