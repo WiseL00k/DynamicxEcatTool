@@ -17,17 +17,35 @@ Ubuntu 24.04 原生构建的程序可能依赖较新 glibc 和 libstdc++，无�
 
 GitHub 已退役 Ubuntu 20.04 托管 runner；两套任务均由 `ubuntu-24.04` runner 启动对应 Ubuntu 容器。Qt 6.8.3 与 yaml-cpp 0.9.0 分别在目标容器从固定源码提交构建，缓存不跨 Ubuntu 版本复用。Qt、QML、业务动态库、ESI 与示例配置一并打包；Linux 使用 SOEM 的原生 raw socket，无需 Npcap。
 
-流程：安装依赖 → 构建或恢复本系统的 Qt/yaml-cpp → Release 编译 → 现有 6 项 CTest → linuxdeploy 扫描 `qml/` 部署 → AppImage 与 deb → 上传安装包、`SHA256SUMS` 和 `build-info.json` → 干净同版本容器安装 deb、验证两种载荷启动和 deb 卸载。离屏启动不执行 EtherCAT 实机通信。桌面显示、FUSE 挂载、网卡通信与升级仍需实机验收。
+流程：安装依赖 → 构建或恢复本系统的 Qt/yaml-cpp → Release 编译 → CTest → linuxdeploy 扫描 `qml/` 部署 → AppImage 与 deb → 上传安装包、`SHA256SUMS` 和 `build-info.json` → 干净同版本容器安装 deb、验证两种载荷启动和 deb 卸载。离屏启动不执行 EtherCAT 实机通信。桌面显示、FUSE 挂载、网卡通信与升级仍需实机验收。
 
 从 **Actions → Ubuntu CI → 对应运行 → Artifacts** 下载带 `ubuntu20.04` 或 `ubuntu24.04` 的附件，保留 14 天。发布附件只包含两个安装包、校验文件与清单，不自动创建 GitHub Release。检查成功需同时查看 Build and Package 与 Clean Install Test；当前 master 必需检查仍为 Windows，未自动增加 Linux 合并门槛。
 
-deb 安装到 `/opt/dynamicx-ecat-tool`，提供 `dynamicx-ecat-tool` 启动命令和桌面入口；系统依赖由实际部署 ELF 的动态链接结果计算，并记录于构建清单。下载并解压对应 Ubuntu 版本的附件后，在文件所在目录执行 `sudo apt install ./下载的文件名.deb`，将文件名替换为实际下载的 deb 名称；通过 `sudo apt remove dynamicx-ecat-tool` 卸载。AppImage 加执行权限后运行；没有 FUSE 时可先执行 `./文件名.AppImage --appimage-extract`，再运行 `./squashfs-root/AppRun`。
+deb 安装到 `/opt/dynamicx-ecat-tool`，提供 `dynamicx-ecat-tool` 启动命令和桌面入口；系统依赖由实际部署 ELF 的动态链接结果计算，并记录于构建清单。下载并解压对应 Ubuntu 版本的附件后，在文件所在目录执行 `sudo apt install ./下载的文件名.deb`，将文件名替换为实际下载的 deb 名称；通过 `sudo apt remove dynamicx-ecat-tool` 卸载。AppImage 先用 `chmod +x ./文件名.AppImage` 添加执行权限，再用 `./文件名.AppImage` 启动。
 
 EtherCAT 网卡通信需要 root 或相应 raw socket 权限，安装过程不授予 setuid 或系统 capabilities。普通用户可以检查界面启动。Linux 图形部署使用 X11/XWayland，中文字体建议安装 `fonts-noto-cjk`。
 
 固定依赖与工具 URL、SHA256 维护于 `linux/dependencies.json`。工具下载校验失败时停止打包，不自动接受新哈希；包括上游只提供 continuous 发布的 AppImage runtime。维护依赖后应重新执行两套构建与安装验证。
 
 兼容性依据：[AppImage 官方实践](https://docs.appimage.org/reference/best-practices.html)、[Qt Linux 部署](https://doc.qt.io/qt-6.8/linux-deployment.html)、[GitHub Ubuntu 20.04 runner 退役公告](https://github.com/actions/runner-images/issues/11101)。
+
+### AppImage 无法挂载时
+
+如果启动时报 FUSE 错误，先按 Ubuntu 版本安装对应的 FUSE 包，再重新运行原 AppImage。
+
+| 系统 | 安装命令 |
+| --- | --- |
+| Ubuntu 20.04 LTS | `sudo apt install fuse libfuse2`。系统已使用 FUSE 3 时，只安装 `libfuse2`。 |
+| Ubuntu 24.04 LTS | `sudo apt install libfuse2t64` |
+
+如果仍无法挂载或系统无法使用 FUSE，可解包后运行。将 `文件名.AppImage` 替换为实际下载的文件名。
+
+```sh
+./文件名.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
+
+[AppImage 官方 FUSE 排障说明](https://github.com/AppImage/AppImageKit/wiki/FUSE)
 
 ## Windows 自动构建
 
