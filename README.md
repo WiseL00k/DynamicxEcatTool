@@ -31,3 +31,5 @@ DynamicxEcatTool 是一款 EtherCAT 上位机调试工具，用于台架联调�
 | [cmake/](cmake/) · [test/](test/) | 构建辅助、自动测试及实机探针 |
 | [docs/](docs/) · [packaging/](packaging/) | 使用文档、固件升级说明和安装包构建 |
 | [agent/](agent/) | AI 开发资料和历史归档 |
+
+自 v0.4.0 版本引入AI辅助开发
