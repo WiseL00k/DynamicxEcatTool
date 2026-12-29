@@ -31,20 +31,11 @@ Rectangle {
         if (tone === "info") return theme.selectedBackground
         return theme.controlBackground
     }
-    readonly property color toneBorderColor: {
-        if (tone === "success") return theme.successBorder
-        if (tone === "warning") return theme.warningBorder
-        if (tone === "danger") return theme.dangerBorder
-        if (tone === "info") return theme.selectedBorder
-        return theme.borderStrong
-    }
 
     implicitHeight: compact ? 24 : 28
-    implicitWidth: badgeContent.implicitWidth + (compact ? theme.space12 : theme.space16)
+    implicitWidth: badgeContent.implicitWidth + (compact ? theme.space16 : theme.space20)
     radius: height / 2
     color: toneBackgroundColor
-    border.width: 1
-    border.color: toneBorderColor
 
     Accessible.name: text
 
@@ -65,7 +56,7 @@ Rectangle {
             text: root.text
             color: root.toneTextColor
             font.pixelSize: root.theme.fontBodySmall
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
             verticalAlignment: Text.AlignVCenter
         }
     }

@@ -15,6 +15,7 @@ Dialog {
 
     parent: Overlay.overlay
     modal: true
+    Overlay.modal: Rectangle { color: dialog.theme.modalScrim }
     focus: true
     padding: theme ? theme.space20 : 20
     width: Math.min(460, parent ? Math.max(320, parent.width - 48) : 460)
@@ -26,10 +27,7 @@ Dialog {
     background: Rectangle {
         color: dialog.theme.surfaceRaised
         radius: dialog.theme.radiusLarge
-        border.width: 1
-        border.color: dialog.tone === "danger"
-                      ? dialog.theme.dangerBorder
-                      : dialog.theme.warningBorder
+        border.color: dialog.theme.border
     }
 
     contentItem: ColumnLayout {
@@ -43,7 +41,7 @@ Dialog {
             Rectangle {
                 Layout.preferredWidth: 34
                 Layout.preferredHeight: 34
-                radius: dialog.theme.radiusMedium
+                radius: height / 2
                 color: dialog.tone === "danger"
                        ? dialog.theme.dangerBackground
                        : dialog.theme.warningBackground
@@ -63,7 +61,7 @@ Dialog {
                 Layout.fillWidth: true
                 text: dialog.titleText
                 color: dialog.theme.textPrimary
-                font.pixelSize: dialog.theme.fontSubtitle
+                font.pixelSize: dialog.theme.fontSection
                 font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
             }

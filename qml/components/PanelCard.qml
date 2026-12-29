@@ -6,8 +6,8 @@ Rectangle {
     property var theme
     property int padding: theme ? theme.space16 : 16
     property color backgroundColor: theme ? theme.surface : "transparent"
-    property color borderColor: theme ? theme.border : "transparent"
-    property real cornerRadius: theme ? theme.radiusMedium : 8
+    property color borderColor: "transparent"
+    property real cornerRadius: theme ? theme.radiusLarge : 18
     default property alias contentData: content.data
     property alias contentItem: content
 
@@ -17,7 +17,7 @@ Rectangle {
 
     color: backgroundColor
     radius: cornerRadius
-    border.width: 1
+    border.width: borderColor.a > 0 ? 1 : 0
     border.color: borderColor
     implicitWidth: firstContentItem && firstContentItem.implicitWidth > 0
                    ? firstContentItem.implicitWidth + padding * 2

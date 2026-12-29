@@ -72,8 +72,8 @@ Item {
 
                             Label {
                                 text: "配置调试通信"
-                                font.pixelSize: 20
-                                font.bold: true
+                                font.pixelSize: root.theme.fontSection
+                                font.weight: Font.DemiBold
                                 color: root.theme.textPrimary
                             }
                             Label {
@@ -191,8 +191,8 @@ Item {
 
                             Label {
                                 text: "设备在线状态"
-                                font.pixelSize: 18
-                                font.bold: true
+                                font.pixelSize: root.theme.fontSection
+                                font.weight: Font.DemiBold
                                 color: root.theme.textPrimary
                             }
                             Label {
@@ -237,11 +237,11 @@ Item {
 
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: type === "slaveHeader" ? 34 : 46
-                                radius: 6
+                                radius: root.theme.radiusSmall
                                 color: type === "slaveHeader"
                                        ? root.theme.selectedBackground
-                                       : (index % 2 === 0 ? root.theme.surfaceMuted : root.theme.surface)
-                                border.color: type === "slaveHeader" ? root.theme.selectedBorder : root.theme.border
+                                       : root.theme.surfaceMuted
+                                border.color: type === "slaveHeader" ? root.theme.selectedBorder : "transparent"
 
                                 Label {
                                     anchors.left: parent.left

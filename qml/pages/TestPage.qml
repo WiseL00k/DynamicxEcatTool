@@ -157,17 +157,17 @@ Item {
 
         ColumnLayout {
             width: pageScroll.availableWidth
-            spacing: 14
+            spacing: root.theme.space16
 
             PanelCard {
                 Layout.fillWidth: true
                 Layout.margins: 2
                 theme: root.theme
-                padding: 18
+                padding: root.theme.space20
 
                 ColumnLayout {
                     width: parent.width
-                    spacing: 14
+                    spacing: root.theme.space16
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -179,8 +179,8 @@ Item {
 
                             Label {
                                 text: "EtherCAT 链路测试"
-                                font.pixelSize: 20
-                                font.bold: true
+                                font.pixelSize: root.theme.fontSection
+                                font.weight: Font.DemiBold
                                 color: root.theme.textPrimary
                             }
 
@@ -236,7 +236,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.margins: 2
                 theme: root.theme
-                padding: 18
+                padding: root.theme.space20
 
                 ColumnLayout {
                     width: parent.width
@@ -251,8 +251,8 @@ Item {
 
                             Label {
                                 text: "从站烧录"
-                                font.pixelSize: 18
-                                font.bold: true
+                                font.pixelSize: root.theme.fontSection
+                                font.weight: Font.DemiBold
                                 color: root.theme.textPrimary
                             }
                             Label {
@@ -285,13 +285,14 @@ Item {
                         }
                     }
 
-                    TabBar {
+                    AppTabBar {
+                        theme: root.theme
                         id: flashTabs
                         Layout.fillWidth: true
                         enabled: !root.flashBusy
 
-                        TabButton { text: "固件 BIN" }
-                        TabButton { text: "EEPROM HEX" }
+                        AppTabButton { theme: root.theme; text: "固件 BIN" }
+                        AppTabButton { theme: root.theme; text: "EEPROM HEX" }
                     }
 
                     StackLayout {

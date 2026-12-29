@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
 
 Rectangle {
@@ -51,8 +52,6 @@ Rectangle {
     implicitHeight: expanded ? expandedHeight : theme.logDockCollapsedHeight
     radius: theme.radiusMedium
     color: theme.surface
-    border.width: 1
-    border.color: theme.border
     clip: true
 
     Behavior on implicitHeight {
@@ -73,13 +72,13 @@ Rectangle {
                 anchors.rightMargin: root.theme.space8
                 spacing: root.theme.space8
 
-                Image {
+                Impl.IconImage {
                     source: Qt.resolvedUrl("../icons/terminal.svg")
                     sourceSize.width: 16
                     sourceSize.height: 16
                     Layout.preferredWidth: 16
                     Layout.preferredHeight: 16
-                    opacity: 0.78
+                    color: root.theme.textSecondary
                 }
 
                 Text {
@@ -178,7 +177,7 @@ Rectangle {
                 color: root.theme.textSecondary
                 font.family: root.theme.fontFamily
                 font.pixelSize: root.theme.fontBodySmall
-                background: Rectangle { color: root.theme.inputBackground }
+                background: Rectangle { color: root.theme.surface }
 
                 onSelectedTextChanged: {
                     if (!root.internalSelectionChange && selectedText.length > 0)

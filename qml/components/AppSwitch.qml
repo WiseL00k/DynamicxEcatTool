@@ -36,27 +36,25 @@ T.Switch {
             anchors.fill: parent
             anchors.margins: control.theme.space2
             radius: height / 2
-            border.color: !control.enabled ? control.theme.border
-                : control.checked ? color : control.theme.borderStrong
+            border.width: 0
             color: {
                 if (!control.enabled)
-                    return control.checked ? control.theme.selectedBackground : control.theme.surfaceMuted
+                    return control.checked ? control.theme.selectedBorder : control.theme.controlBackground
                 if (control.checked)
                     return control.down ? control.theme.accentPressed
                         : control.hovered ? control.theme.accentHover : control.theme.accent
-                return control.down || control.hovered ? control.theme.controlHover : control.theme.controlBackground
+                return control.down || control.hovered ? control.theme.textDisabled : control.theme.borderStrong
             }
 
             Behavior on color { ColorAnimation { duration: control.theme.animationFast } }
 
             Rectangle {
-                width: track.height - control.theme.space6
+                width: track.height - 4
                 height: width
                 radius: width / 2
-                x: control.theme.space2 + 1 + control.visualPosition * (track.width - width - control.theme.space6)
+                x: 2 + control.visualPosition * (track.width - width - 4)
                 anchors.verticalCenter: parent.verticalCenter
-                color: !control.enabled ? control.theme.textDisabled
-                    : control.checked ? control.theme.textOnAccent : control.theme.textSecondary
+                color: control.enabled ? "white" : control.theme.textDisabled
 
                 Behavior on x {
                     enabled: !control.pressed

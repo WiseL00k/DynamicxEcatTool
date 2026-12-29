@@ -24,6 +24,7 @@ Dialog {
 
     parent: Overlay.overlay
     modal: true
+    Overlay.modal: Rectangle { color: dialog.theme.modalScrim }
     focus: true
     padding: 20
     width: Math.min(620, parent ? Math.max(0, parent.width - 48) : 620)
@@ -36,8 +37,7 @@ Dialog {
     background: Rectangle {
         radius: dialog.theme.radiusLarge
         color: dialog.theme.surfaceRaised
-        border.color: dialog.theme.dangerBorder
-        border.width: 1
+        border.color: dialog.theme.border
     }
 
     contentItem: ColumnLayout {
@@ -51,7 +51,7 @@ Dialog {
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
-                radius: dialog.theme.radiusMedium
+                radius: height / 2
                 color: dialog.theme.dangerBackground
 
                 Text {
@@ -66,7 +66,7 @@ Dialog {
             Label {
                 Layout.fillWidth: true
                 text: qsTr("系统提示")
-                font.pixelSize: dialog.theme.fontSubtitle
+                font.pixelSize: dialog.theme.fontSection
                 font.bold: true
                 color: dialog.theme.textPrimary
                 verticalAlignment: Text.AlignVCenter

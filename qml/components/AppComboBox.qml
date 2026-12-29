@@ -46,32 +46,20 @@ ComboBox {
         background: null
     }
 
-    indicator: Canvas {
+    indicator: AppChevron {
         x: control.mirrored ? control.theme.space10 : control.width - width - control.theme.space10
         y: (control.height - height) / 2
         width: 10; height: 6
-        property color arrowColor: control.enabled ? control.theme.textSecondary : control.theme.textDisabled
-        onArrowColorChanged: requestPaint()
-        onPaint: {
-            const context = getContext("2d")
-            context.clearRect(0, 0, width, height)
-            context.fillStyle = arrowColor
-            context.beginPath()
-            context.moveTo(0, 0)
-            context.lineTo(width, 0)
-            context.lineTo(width / 2, height)
-            context.closePath()
-            context.fill()
-        }
+        arrowColor: control.enabled ? control.theme.textSecondary : control.theme.textDisabled
     }
 
     background: Rectangle {
         radius: control.theme.radiusSmall
-        color: control.theme.inputBackground
+        color: control.enabled ? control.theme.inputBackground : control.theme.controlBackground
         readonly property bool focused: control.activeFocus || control.contentItem.activeFocus
         border.width: focused ? 2 : 1
         border.color: focused ? control.theme.accent
-            : control.enabled ? control.theme.borderStrong : control.theme.border
+            : control.enabled && control.hovered ? control.theme.borderStrong : control.theme.border
     }
 
     delegate: ItemDelegate {
@@ -122,7 +110,7 @@ ComboBox {
             ScrollBar.vertical: ScrollBar { }
         }
         background: Rectangle {
-            radius: control.theme.radiusSmall
+            radius: control.theme.radiusMedium
             color: control.theme.surfaceRaised
             border.color: control.theme.borderStrong
         }

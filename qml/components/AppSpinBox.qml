@@ -51,27 +51,15 @@ SpinBox {
         y: stepUp ? 2 : control.height - height - 2
         width: implicitWidth
         height: Math.max(0, (control.height - 4) / 2)
-        radius: Math.max(1, control.theme.radiusSmall - 2)
+        radius: 4
         color: pressed ? control.theme.selectedBackground
-            : hovered && enabled ? control.theme.controlHover : control.theme.controlBackground
+            : hovered && enabled ? control.theme.controlHover : "transparent"
 
-        Canvas {
+        AppChevron {
             anchors.centerIn: parent
             width: 8; height: 5
             rotation: step.stepUp ? 180 : 0
-            property color arrowColor: step.enabled ? control.theme.textSecondary : control.theme.textDisabled
-            onArrowColorChanged: requestPaint()
-            onPaint: {
-                const context = getContext("2d")
-                context.clearRect(0, 0, width, height)
-                context.fillStyle = arrowColor
-                context.beginPath()
-                context.moveTo(0, 0)
-                context.lineTo(width, 0)
-                context.lineTo(width / 2, height)
-                context.closePath()
-                context.fill()
-            }
+            arrowColor: step.enabled ? control.theme.textSecondary : control.theme.textDisabled
         }
     }
 
@@ -80,10 +68,10 @@ SpinBox {
 
     background: Rectangle {
         radius: control.theme.radiusSmall
-        color: control.theme.inputBackground
+        color: control.enabled ? control.theme.inputBackground : control.theme.controlBackground
         readonly property bool focused: control.activeFocus || control.contentItem.activeFocus
         border.width: focused ? 2 : 1
         border.color: focused ? control.theme.accent
-            : control.enabled ? control.theme.borderStrong : control.theme.border
+            : control.enabled && control.hovered ? control.theme.borderStrong : control.theme.border
     }
 }

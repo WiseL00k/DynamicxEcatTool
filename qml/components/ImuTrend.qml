@@ -10,7 +10,7 @@ PanelCard {
     property var history: []
     property var values: []
     property bool showingHistory: false
-    readonly property var axisColors: theme.dark ? ["#ffab98", "#73d9bf", "#94baff"] : ["#ab482d", "#16745e", "#296cae"]
+    readonly property var axisColors: theme.axisColors
 
     ColumnLayout {
         anchors.fill: parent
@@ -45,6 +45,7 @@ PanelCard {
                             readonly property var value: card.values && card.values.length === 3 ? card.values[readout.index] : undefined
                             text: typeof value === "number" && isFinite(value) ? Number(value).toFixed(3) : "—"
                             font.pixelSize: card.theme.fontBody; color: card.theme.textPrimary
+                            font.features: { "tnum": 1 }
                         }
                     }
                 }

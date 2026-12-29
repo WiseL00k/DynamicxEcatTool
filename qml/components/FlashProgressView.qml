@@ -90,7 +90,7 @@ Control {
     background: Rectangle {
         radius: root.theme.radiusMedium
         color: root.theme.surfaceMuted
-        border.width: 1
+        border.width: root.state === "idle" ? 0 : 1
         border.color: root.stateBorderColor
 
         Behavior on border.color {
@@ -136,15 +136,13 @@ Control {
         Item {
             id: progressTrack
             Layout.fillWidth: true
-            Layout.preferredHeight: 12
+            Layout.preferredHeight: 8
             clip: true
 
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
                 color: root.theme.controlBackground
-                border.width: 1
-                border.color: root.theme.border
             }
 
             Rectangle {

@@ -114,8 +114,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: headerContent.implicitHeight + 20
                 color: root.theme.surface
-                radius: 8
-                border.color: root.theme.border
+                radius: root.theme.radiusLarge
 
                 ColumnLayout {
                     id: headerContent
@@ -146,14 +145,17 @@ Item {
                             ToolTip.text: text
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             text: "选择…"
                             enabled: !root.explorer.busy
                                      && !root.explorer.scanned
                             onClicked: esiFolderDialog.open()
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
+                            variant: "primary"
                             text: root.explorer.busy ? "扫描中…" : "扫描"
                             enabled: !root.explorer.busy
                                      && !root.explorer.scanned
@@ -164,7 +166,8 @@ Item {
                             onClicked: root.explorer.scan()
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             text: "重置"
                             enabled: root.explorer.busy
                                      || root.explorer.scanned
@@ -186,7 +189,8 @@ Item {
                             font.bold: true
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             height: 30
                             text: "INIT"
                             checkable: true
@@ -195,7 +199,8 @@ Item {
                             onClicked: root.explorer.requestState(1)
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             height: 30
                             text: "PRE-OP"
                             checkable: true
@@ -204,7 +209,8 @@ Item {
                             onClicked: root.explorer.requestState(2)
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             height: 30
                             text: "SAFE-OP"
                             checkable: true
@@ -213,7 +219,8 @@ Item {
                             onClicked: root.explorer.requestState(4)
                         }
 
-                        Button {
+                        AppButton {
+                            theme: root.theme
                             height: 30
                             text: "OP"
                             checkable: true
@@ -298,11 +305,28 @@ Item {
         }
     }
 
+    component PaneHandle: Rectangle {
+        required property bool vertical
+        implicitWidth: 8
+        implicitHeight: 8
+        color: root.theme.pageBackground
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.vertical ? 3 : 32
+            height: parent.vertical ? 32 : 3
+            radius: 1.5
+            color: parent.SplitHandle.pressed || parent.SplitHandle.hovered
+                   ? root.theme.accent : root.theme.borderStrong
+        }
+    }
+
     Component {
         id: wideBodyComponent
 
         SplitView {
             orientation: Qt.Horizontal
+            handle: PaneHandle { vertical: true }
 
             Loader {
                 SplitView.preferredWidth: 400
@@ -326,12 +350,13 @@ Item {
         ColumnLayout {
             spacing: 6
 
-            TabBar {
+            AppTabBar {
                 id: primaryTabs
+                theme: root.theme
                 Layout.fillWidth: true
 
-                TabButton { text: "从站与实时 PDO" }
-                TabButton { text: "对象、映射与信息" }
+                AppTabButton { theme: root.theme; text: "从站与实时 PDO" }
+                AppTabButton { theme: root.theme; text: "对象、映射与信息" }
             }
 
             StackLayout {
@@ -350,14 +375,14 @@ Item {
 
         SplitView {
             orientation: Qt.Vertical
+            handle: PaneHandle { vertical: false }
 
             Rectangle {
                 SplitView.preferredHeight: 220
                 SplitView.minimumHeight: 88
                 SplitView.fillWidth: true
                 color: root.theme.surface
-                radius: 8
-                border.color: root.theme.border
+                radius: root.theme.radiusLarge
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -406,7 +431,7 @@ Item {
 
                             width: ListView.view.width
                             height: 56
-                            radius: 6
+                            radius: root.theme.radiusSmall
                             color: root.explorer.selectedSlaveAddress === address
                                    ? root.theme.selectedBackground
                                    : root.theme.surfaceMuted
@@ -480,8 +505,7 @@ Item {
                 SplitView.minimumHeight: 96
                 SplitView.fillWidth: true
                 color: root.theme.surface
-                radius: 8
-                border.color: root.theme.border
+                radius: root.theme.radiusLarge
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -538,7 +562,7 @@ Item {
 
                             width: ListView.view.width
                             height: pdoCardContent.implicitHeight + 12
-                            radius: 6
+                            radius: root.theme.radiusSmall
                             color: root.theme.surfaceMuted
                             border.color: root.theme.border
 
@@ -675,21 +699,21 @@ Item {
 
         Rectangle {
             color: root.theme.surface
-            radius: 8
-            border.color: root.theme.border
+            radius: root.theme.radiusLarge
 
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 8
                 spacing: 6
 
-                TabBar {
+                AppTabBar {
                     id: detailTabs
+                    theme: root.theme
                     Layout.fillWidth: true
 
-                    TabButton { text: "对象字典" }
-                    TabButton { text: "PDO 映射" }
-                    TabButton { text: "从站信息" }
+                    AppTabButton { theme: root.theme; text: "对象字典" }
+                    AppTabButton { theme: root.theme; text: "PDO 映射" }
+                    AppTabButton { theme: root.theme; text: "从站信息" }
                 }
 
                 StackLayout {
@@ -929,7 +953,10 @@ Item {
                                             }
                                         }
 
-                                        Button {
+                                        AppButton {
+                                            theme: root.theme
+                                            leftPadding: root.theme.space4
+                                            rightPadding: root.theme.space4
                                             Layout.preferredWidth: 48
                                             Layout.preferredHeight: root.theme.controlHeightSmall
                                             text: "读"
@@ -940,7 +967,10 @@ Item {
                                                            objectCard.stableId)
                                         }
 
-                                        Button {
+                                        AppButton {
+                                            theme: root.theme
+                                            leftPadding: root.theme.space4
+                                            rightPadding: root.theme.space4
                                             Layout.preferredWidth: 48
                                             Layout.preferredHeight: root.theme.controlHeightSmall
                                             text: "写"
@@ -997,8 +1027,7 @@ Item {
                                             Layout.preferredWidth: 168
                                             Layout.preferredHeight: root.theme.controlHeightSmall
                                             radius: root.theme.radiusSmall
-                                            color: root.theme.inputBackground
-                                            border.color: root.theme.borderStrong
+                                            color: root.theme.controlBackground
 
                                             RowLayout {
                                                 anchors.fill: parent
@@ -1034,8 +1063,10 @@ Item {
 
                                                         background: Rectangle {
                                                             radius: root.theme.radiusSmall - 1
+                                                            border.width: modeButton.visualFocus ? 2 : 0
+                                                            border.color: root.theme.accent
                                                             color: modeButton.selected
-                                                                   ? root.theme.selectedBackground
+                                                                   ? root.theme.segmentSelected
                                                                    : modeButton.hovered
                                                                      ? root.theme.controlHover
                                                                      : "transparent"
@@ -1044,7 +1075,7 @@ Item {
                                                         contentItem: Label {
                                                             text: modeButton.text
                                                             color: modeButton.selected
-                                                                   ? root.theme.accent
+                                                                   ? root.theme.textPrimary
                                                                    : root.theme.textSecondary
                                                             font.pixelSize: root.theme.fontCaption
                                                             font.bold: modeButton.selected
@@ -1056,7 +1087,10 @@ Item {
                                             }
                                         }
 
-                                        Button {
+                                        AppButton {
+                                            theme: root.theme
+                                            leftPadding: root.theme.space4
+                                            rightPadding: root.theme.space4
                                             Layout.preferredWidth: 52
                                             Layout.preferredHeight: root.theme.controlHeightSmall
                                             visible: root.objectDictionaryQuery.length > 0
@@ -1178,7 +1212,7 @@ Item {
 
                                 width: ListView.view.width
                                 height: 52
-                                radius: 6
+                                radius: root.theme.radiusSmall
                                 color: root.theme.surfaceMuted
                                 border.color: root.theme.border
 

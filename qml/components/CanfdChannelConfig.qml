@@ -15,6 +15,44 @@ PanelCard {
     readonly property var dataRates: [2500000, 5000000]
     padding: theme.space12
 
+    component ChannelOption: CheckBox {
+        id: option
+        spacing: root.theme.space6
+        font.pixelSize: root.theme.fontBody
+        palette.windowText: enabled ? root.theme.textPrimary : root.theme.textDisabled
+
+        indicator: Rectangle {
+            implicitWidth: 16
+            implicitHeight: 16
+            x: option.mirrored ? option.width - width - option.rightPadding : option.leftPadding
+            y: (option.height - height) / 2
+            radius: 5
+            color: option.checked ? (option.enabled ? root.theme.accent : root.theme.textDisabled)
+                                   : root.theme.inputBackground
+            border.color: option.checked ? color : option.hovered ? root.theme.accent : root.theme.borderStrong
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 22; height: 22; radius: 7
+                color: "transparent"
+                border.color: root.theme.accent
+                visible: option.visualFocus
+            }
+            Rectangle {
+                visible: option.checked
+                x: 3; y: 8
+                width: 5; height: 2; radius: 1; rotation: 45
+                color: root.theme.textOnAccent
+            }
+            Rectangle {
+                visible: option.checked
+                x: 5; y: 7
+                width: 9; height: 2; radius: 1; rotation: -50
+                color: root.theme.textOnAccent
+            }
+        }
+    }
+
     function loadConfiguration() {
         const c = configuration
         channelEnabled.checked = c ? Boolean(c.enabled) : true
@@ -66,9 +104,9 @@ PanelCard {
         }
         Flow {
             Layout.fillWidth: true; spacing: root.theme.space4
-            CheckBox { id: retransmission; text: qsTr("自动重传"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
-            CheckBox { id: transmitPause; text: qsTr("发送暂停"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
-            CheckBox { id: protocolException; text: qsTr("协议异常处理"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
+            ChannelOption { id: retransmission; text: qsTr("自动重传"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
+            ChannelOption { id: transmitPause; text: qsTr("发送暂停"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
+            ChannelOption { id: protocolException; text: qsTr("协议异常处理"); enabled: root.editable; onToggled: root.configurationEdited(root.values()) }
         }
         Label {
             Layout.fillWidth: true; visible: root.liveConfiguration !== null && Number(root.liveConfiguration.error) !== 0

@@ -16,7 +16,7 @@ ApplicationWindow {
     minimumWidth: 960
     minimumHeight: 640
     visible: true
-    title: qsTr("Dynamicx EtherCAT Tool")
+    title: qsTr("Dynamicx EtherCAT Tool") + " v" + Qt.application.version
 
     property int currentPageIndex: 0
     readonly property var sessionUi: sessionAdapter
@@ -78,6 +78,7 @@ ApplicationWindow {
         sessionMode: sessionAdapter.sessionMode
     }
 
+    font.pixelSize: appTheme.fontBody
     palette.window: appTheme.pageBackground
     palette.windowText: appTheme.textPrimary
     palette.base: appTheme.inputBackground
@@ -142,6 +143,7 @@ ApplicationWindow {
                         spacing: appTheme.space10
 
                         Image {
+                            Layout.alignment: Qt.AlignCenter
                             source: Qt.resolvedUrl("icons/logo-mark.svg")
                             sourceSize.width: 32
                             sourceSize.height: 32
@@ -156,7 +158,7 @@ ApplicationWindow {
                             color: appTheme.textPrimary
                             font.pixelSize: appTheme.fontBody
                             font.weight: Font.DemiBold
-                            lineHeight: 0.9
+                            lineHeight: 1.05
                             elide: Text.ElideRight
                         }
 
@@ -211,7 +213,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     theme: appTheme
                     text: qsTr("ECAT2CANFD")
-                    iconSource: Qt.resolvedUrl("icons/bus.svg")
+                    iconSource: Qt.resolvedUrl("icons/canfd.svg")
                     selected: root.currentPageIndex === 2
                     sessionOwned: sessionAdapter.sessionActive && sessionAdapter.modeKey === "ecat2canfd"
                     collapsed: root.navigationCollapsed
@@ -315,19 +317,16 @@ ApplicationWindow {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: appTheme.topBarHeight
-                    radius: appTheme.radiusLarge
-                    color: appTheme.surface
-                    border.width: 1
-                    border.color: appTheme.border
+                    color: appTheme.pageBackground
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: appTheme.space16
+                        anchors.leftMargin: appTheme.space8
                         anchors.rightMargin: appTheme.space12
                         spacing: appTheme.space10
 
                         ColumnLayout {
-                            spacing: 0
+                            spacing: appTheme.space2
 
                             Text {
                                 text: root.currentPageTitle

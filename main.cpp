@@ -15,6 +15,7 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle("Fusion");
 
     QGuiApplication app(argc, argv);
+    QCoreApplication::setApplicationVersion(QStringLiteral(DYNAMICX_APP_VERSION));
     QTranslator qtTranslator;
     const QString applicationTranslations = QCoreApplication::applicationDirPath()
         + QStringLiteral("/translations");

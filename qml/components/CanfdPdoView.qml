@@ -45,8 +45,8 @@ PanelCard {
                 required property var modelData
                 required property int index
                 Layout.fillWidth: true; implicitHeight: 25
-                color: modelData.valid ? root.theme.selectedBackground : (index % 2 ? root.theme.surfaceMuted : "transparent")
-                radius: 2
+                color: modelData.valid ? root.theme.selectedBackground : root.theme.surfaceMuted
+                radius: root.theme.radiusSmall
                 RowLayout {
                     anchors.fill: parent; spacing: 4
                     Label { text: entry.modelData.channel; Layout.preferredWidth: 24; color: root.theme.textSecondary }

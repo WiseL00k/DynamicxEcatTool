@@ -10,47 +10,53 @@ QtObject {
     readonly property bool dark: themeMode === "dark"
                                  || (themeMode === "system" && systemDark)
 
-    readonly property color pageBackground: dark ? "#0b1220" : "#f3f6fa"
-    readonly property color surface: dark ? "#121c2b" : "#ffffff"
-    readonly property color surfaceRaised: dark ? "#182538" : "#ffffff"
-    readonly property color surfaceMuted: dark ? "#1a2738" : "#f7f9fc"
-    readonly property color inputBackground: dark ? "#0d1725" : "#ffffff"
-    readonly property color controlBackground: dark ? "#223247" : "#f5f7fa"
-    readonly property color controlHover: dark ? "#2b3d54" : "#edf2f7"
+    readonly property color pageBackground: dark ? "#000000" : "#ffffff"
+    readonly property color surface: dark ? "#1c1c1e" : "#f5f5f7"
+    readonly property color surfaceRaised: dark ? "#2c2c2e" : "#ffffff"
+    readonly property color surfaceMuted: dark ? "#272729" : "#ffffff"
+    readonly property color inputBackground: dark ? "#101012" : "#ffffff"
+    readonly property color controlBackground: dark ? "#333336" : "#e8e8ed"
+    readonly property color controlHover: dark ? "#454549" : "#dedee4"
+    readonly property color modalScrim: dark ? "#99000000" : "#401d1d1f"
+    readonly property color segmentSelected: dark ? "#5b5b60" : "#ffffff"
 
-    readonly property color border: dark ? "#2b3b50" : "#dfe5ec"
-    readonly property color borderStrong: dark ? "#40536d" : "#c9d2dc"
-    readonly property color divider: dark ? "#243247" : "#e9edf2"
+    readonly property color border: dark ? "#38383a" : "#dedee3"
+    readonly property color borderStrong: dark ? "#525257" : "#cbcbcf"
+    readonly property color divider: dark ? "#38383a" : "#d2d2d7"
 
-    readonly property color textPrimary: dark ? "#eef3f8" : "#172033"
-    readonly property color textSecondary: dark ? "#bdc8d7" : "#465469"
-    readonly property color textMuted: dark ? "#8492a6" : "#718096"
-    readonly property color textDisabled: dark ? "#58677b" : "#9aa5b1"
+    readonly property color textPrimary: dark ? "#f5f5f7" : "#1d1d1f"
+    readonly property color textSecondary: dark ? "#c7c7cc" : "#515154"
+    readonly property color textMuted: dark ? "#a1a1a6" : "#6e6e73"
+    readonly property color textDisabled: dark ? "#929298" : "#797980"
 
-    readonly property color selectedBackground: dark ? "#143554" : "#e4f1ff"
-    readonly property color selectedBorder: dark ? "#3178b5" : "#8bc2f5"
-    readonly property color accent: dark ? "#58a6ff" : "#1769aa"
-    readonly property color accentHover: dark ? "#79b8ff" : "#12578f"
-    readonly property color accentPressed: dark ? "#388bfd" : "#0f4776"
-    readonly property color accentText: dark ? "#9dceff" : "#12578f"
-    readonly property color textOnAccent: dark ? "#07111f" : "#ffffff"
+    readonly property color selectedBackground: dark ? "#102f4e" : "#e1efff"
+    readonly property color selectedBorder: dark ? "#235d94" : "#b0d6ff"
+    readonly property color accent: dark ? "#2997ff" : "#0071e3"
+    readonly property color accentHover: dark ? "#50abff" : "#0066cc"
+    readonly property color accentPressed: dark ? "#218bea" : "#0055b2"
+    readonly property color accentText: dark ? "#65b5ff" : "#0062c4"
+    readonly property color textOnAccent: dark ? "#050509" : "#ffffff"
 
-    readonly property color success: dark ? "#45d483" : "#218653"
-    readonly property color successText: dark ? "#87efb4" : "#176b40"
-    readonly property color successBackground: dark ? "#113624" : "#e9f8f0"
-    readonly property color successBorder: dark ? "#2c6d49" : "#95d5b2"
+    readonly property color success: dark ? "#30d158" : "#248a3d"
+    readonly property color successText: dark ? "#63e685" : "#146c32"
+    readonly property color successBackground: dark ? "#12351f" : "#def4e4"
+    readonly property color successBorder: dark ? "#235839" : "#b4e3c1"
 
-    readonly property color warning: dark ? "#f5b942" : "#b36b00"
-    readonly property color warningText: dark ? "#ffd98a" : "#875000"
-    readonly property color warningBackground: dark ? "#3b2b0e" : "#fff6df"
-    readonly property color warningBorder: dark ? "#7a5a22" : "#edc877"
+    readonly property color warning: dark ? "#ffb340" : "#b25000"
+    readonly property color warningText: dark ? "#ffb340" : "#934200"
+    readonly property color warningBackground: dark ? "#422b11" : "#ffefd8"
+    readonly property color warningBorder: dark ? "#704917" : "#f8d29b"
 
-    readonly property color danger: dark ? "#ff7474" : "#c83f49"
-    readonly property color dangerHover: dark ? "#ff9292" : "#ac3039"
-    readonly property color dangerPressed: dark ? "#f05252" : "#902831"
-    readonly property color dangerText: dark ? "#ffaaaa" : "#a92f38"
-    readonly property color dangerBackground: dark ? "#3a171b" : "#fff0f1"
-    readonly property color dangerBorder: dark ? "#803139" : "#e7a0a5"
+    readonly property color danger: dark ? "#ff6961" : "#cf2a25"
+    readonly property color dangerHover: dark ? "#ff817a" : "#bb211c"
+    readonly property color dangerPressed: dark ? "#ff554d" : "#a51e17"
+    readonly property color dangerText: dark ? "#ff8881" : "#b4231c"
+    readonly property color dangerBackground: dark ? "#451e20" : "#ffe5e3"
+    readonly property color dangerBorder: dark ? "#713137" : "#ffc4bf"
+
+    // Shared by the orientation axes and the corresponding live traces.
+    readonly property var axisColors: dark ? ["#ff827b", "#54d883", "#68b8ff"]
+                                           : ["#c52c27", "#16763b", "#0062c4"]
 
     readonly property int space2: 2
     readonly property int space4: 4
@@ -63,9 +69,9 @@ QtObject {
     readonly property int space24: 24
     readonly property int space32: 32
 
-    readonly property int radiusSmall: 5
-    readonly property int radiusMedium: 8
-    readonly property int radiusLarge: 12
+    readonly property int radiusSmall: 8
+    readonly property int radiusMedium: 12
+    readonly property int radiusLarge: 18
 
     readonly property int controlHeightSmall: 30
     readonly property int controlHeight: 36
@@ -80,7 +86,8 @@ QtObject {
     readonly property int fontBodySmall: 12
     readonly property int fontBody: 13
     readonly property int fontSubtitle: 15
-    readonly property int fontTitle: 20
+    readonly property int fontSection: 18
+    readonly property int fontTitle: 22
     readonly property int fontDisplay: 24
 
     readonly property int animationFast: 100

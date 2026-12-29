@@ -286,6 +286,7 @@ Rectangle {
                                                 objectName: "imuEuler" + poseRow.index + "_" + index
                                                 Layout.fillWidth: true; Layout.preferredWidth: 52; horizontalAlignment: Text.AlignRight
                                                 text: poseRow.ready ? page.decimal(poseRow.angles[index],1)+"°" : "—"
+                                                font.features: { "tnum": 1 }
                                                 color: page.theme.textPrimary; font.pixelSize: page.theme.fontBody
                                             }
                                         }

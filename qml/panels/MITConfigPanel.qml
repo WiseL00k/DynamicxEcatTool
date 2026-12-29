@@ -164,8 +164,8 @@ ColumnLayout {
             Rectangle {
                 id: previewCard
                 objectName: "dmFramePreviewCard"
-                Layout.fillWidth: true; implicitHeight: 44; radius: root.theme.radiusSmall
-                color: root.theme.surfaceMuted; border.color: root.theme.border
+                Layout.fillWidth: true; implicitHeight: 44; radius: root.theme.radiusMedium
+                color: root.theme.surfaceMuted
                 RowLayout {
                     anchors.fill: previewCard; anchors.margins: root.theme.space8; spacing: root.theme.space12
                     Label { text: qsTr("8 B 控制帧"); color: root.theme.textSecondary; font.pixelSize: root.theme.fontBodySmall }

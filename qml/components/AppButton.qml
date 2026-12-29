@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
 
 Button {
@@ -22,7 +23,7 @@ Button {
             return theme.danger
         if (variant === "ghost")
             return "transparent"
-        return theme.controlBackground
+        return checked ? theme.selectedBackground : theme.surfaceRaised
     }
     readonly property color hoverColor: {
         if (variant === "primary")
@@ -38,11 +39,13 @@ Button {
             return theme.dangerPressed
         return theme.selectedBackground
     }
-    readonly property color foregroundColor: filled
-                                                    ? theme.textOnAccent
-                                                    : (variant === "danger"
-                                                       ? theme.dangerText
-                                                       : theme.textPrimary)
+    readonly property color foregroundColor: {
+        if (!enabled)
+            return theme.textDisabled
+        if (filled)
+            return theme.textOnAccent
+        return variant === "ghost" || checked ? theme.accentText : theme.textPrimary
+    }
 
     enabled: actionEnabled && !busy
     hoverEnabled: true
@@ -60,9 +63,10 @@ Button {
     Accessible.name: accessibleName
 
     background: Rectangle {
-        radius: control.theme.radiusMedium
+        radius: control.filled || control.iconOnly ? height / 2 : control.theme.radiusMedium
         color: !control.enabled
-               ? control.baseColor
+               ? (control.variant === "ghost" ? "transparent"
+                  : control.checked ? control.theme.selectedBackground : control.theme.controlBackground)
                : control.down
                  ? control.pressedColor
                  : control.hovered
@@ -70,15 +74,10 @@ Button {
                    : control.baseColor
         border.width: control.visualFocus ? 2 : 1
         border.color: control.visualFocus
-                      ? control.theme.accent
-                      : control.filled
-                        ? "transparent"
-                        : control.variant === "danger"
-                          ? control.theme.dangerBorder
-                          : control.variant === "ghost"
-                            ? "transparent"
-                            : control.theme.borderStrong
-        opacity: control.enabled ? 1.0 : 0.45
+                      ? (control.filled ? control.theme.textPrimary : control.theme.accent)
+                      : control.checked ? control.theme.selectedBorder
+                      : control.filled || control.variant === "ghost" || !control.enabled
+                        ? "transparent" : control.theme.borderStrong
 
         Behavior on color {
             ColorAnimation { duration: control.theme.animationFast }
@@ -89,14 +88,14 @@ Button {
         id: contentRow
         spacing: control.spacing
 
-        Image {
+        Impl.IconImage {
+            color: control.foregroundColor
             visible: control.icon.source.toString().length > 0
             source: control.icon.source
             sourceSize.width: 16
             sourceSize.height: 16
             Layout.preferredWidth: visible ? 16 : 0
             Layout.preferredHeight: visible ? 16 : 0
-            opacity: control.enabled ? 1.0 : 0.6
         }
 
         Text {

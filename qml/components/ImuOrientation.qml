@@ -17,12 +17,12 @@ Rectangle {
     readonly property bool dark: theme.dark
     // Two horizontal sign changes preserve the handedness of the sensor frame.
     readonly property var axes: [
-        { label: "+X", definition: qsTr("朝前 · 传感器 −X"), direction: [-1, 0, 0], color: dark ? "#ff9288" : "#b5393c" },
-        { label: "+Y", definition: qsTr("朝左 · 传感器 −Y"), direction: [0, -1, 0], color: dark ? "#72dfad" : "#16764e" },
-        { label: "+Z", definition: qsTr("朝上 · 传感器 +Z"), direction: [0, 0, 1], color: dark ? "#85b3ff" : "#2356ad" }
+        { label: "+X", definition: qsTr("朝前 · 传感器 −X"), direction: [-1, 0, 0], color: theme.axisColors[0] },
+        { label: "+Y", definition: qsTr("朝左 · 传感器 −Y"), direction: [0, -1, 0], color: theme.axisColors[1] },
+        { label: "+Z", definition: qsTr("朝上 · 传感器 +Z"), direction: [0, 0, 1], color: theme.axisColors[2] }
     ]
     radius: theme.radiusMedium
-    color: dark ? "#101f30" : "#edf4f7"
+    color: theme.surfaceMuted
     clip: true
 
     // q and -q describe the same rotation. Choose their shortest spherical arc.
@@ -151,7 +151,7 @@ Rectangle {
             }
 
             // Grid stays in the world frame while the sensor and colored axes turn.
-            const grid = dark ? "#213548" : "#d9e5ea"
+            const grid = stage.theme.border
             const floor = -0.88
             for (let i = -8; i <= 8; ++i) {
                 const t = i * 0.55
@@ -164,10 +164,10 @@ Rectangle {
                 const angle = i * Math.PI / 32
                 ring.push(project([Math.cos(angle) * 1.30, Math.sin(angle) * 1.30, floor], false))
             }
-            path(ring, null, dark ? "#3b5268" : "#c4d6de", 1.2)
+            path(ring, null, stage.theme.borderStrong, 1.2)
 
             const vertices = corners.map(corner => project(corner.map(value => value * cubeHalf), true))
-            const shades = ["#2377a5", "#328bb9", "#53a6ce"]
+            const shades = ["#095db9", "#2786e9", "#7bbcff"]
             // Canvas y grows downward, so outward faces toward the viewer have negative area.
             const faces = sides.map((side, i) => ({
                 points: side.map(index => vertices[index]),
@@ -175,7 +175,7 @@ Rectangle {
             })).filter(({points}) => sideOfEdge(points[0], points[1], points[2]) < 0)
 
             const origin = project([0, 0, 0], true)
-            const halo = dark ? "#13263a" : "#f6faff"
+            const halo = stage.color
             const axisOpacity = stage.ready ? 1 : 0.8
             const arrows = stage.axes.map(axis => {
                 const tip = project(axis.direction.map(value => value * axisLength), true)
@@ -206,7 +206,7 @@ Rectangle {
                 if (arrow.rear && !arrow.marker) drawArrow(arrow)
             }
             ctx.globalAlpha = 1
-            const edge = dark ? "#79b2d0" : "#25668f"
+            const edge = dark ? "#8fc7ff" : "#185598"
             for (const face of faces)
                 path(face.points, face.color, edge, 1.3)
             ctx.globalAlpha = axisOpacity

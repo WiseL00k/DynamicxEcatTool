@@ -25,10 +25,10 @@ TextField {
 
     background: Rectangle {
         radius: control.theme.radiusSmall
-        color: control.theme.inputBackground
+        color: control.enabled ? control.theme.inputBackground : control.theme.controlBackground
         border.width: control.activeFocus ? 2 : 1
         border.color: control.invalid ? control.theme.danger
             : control.activeFocus ? control.theme.accent
-            : control.enabled ? control.theme.borderStrong : control.theme.border
+            : control.enabled && control.hovered ? control.theme.borderStrong : control.theme.border
     }
 }

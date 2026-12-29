@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(DynamicxEcatTool VERSION 0.1 LANGUAGES CXX)
+set(version_file "${CMAKE_CURRENT_SOURCE_DIR}/packaging/VERSION")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${version_file}")
+file(READ "${version_file}" app_version)
+string(STRIP "${app_version}" app_version)
+project(DynamicxEcatTool VERSION "${app_version}" LANGUAGES CXX)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -25,6 +29,9 @@ set(APP_QML_FILES
     qml/adapters/LogUiAdapter.qml
     qml/adapters/SessionUiAdapter.qml
     qml/components/AppButton.qml
+    qml/components/AppChevron.qml
+    qml/components/AppTabBar.qml
+    qml/components/AppTabButton.qml
     qml/components/AppTextField.qml
     qml/components/AppSpinBox.qml
     qml/components/AppSwitch.qml
@@ -69,6 +76,7 @@ set(APP_QML_RESOURCES
     icons/imu.svg
     icons/motor.svg
     icons/bus.svg
+    icons/canfd.svg
     icons/terminal.svg
     icons/chevron-left.svg
     icons/chevron-right.svg
@@ -177,6 +185,14 @@ qt_add_executable(DynamicxEcatTool
     icons.rc
 )
 
+target_compile_definitions(DynamicxEcatTool PRIVATE
+    DYNAMICX_APP_VERSION="${PROJECT_VERSION}"
+)
+if(WIN32)
+    set_source_files_properties(icons.rc PROPERTIES COMPILE_DEFINITIONS
+        "APP_VERSION_MAJOR=${PROJECT_VERSION_MAJOR};APP_VERSION_MINOR=${PROJECT_VERSION_MINOR};APP_VERSION_PATCH=${PROJECT_VERSION_PATCH}")
+endif()
+
 qt_policy(SET QTP0001 OLD)
 qt_add_qml_module(DynamicxEcatTool
     URI DynamicxEcatToolQml
@@ -187,7 +203,7 @@ qt_add_qml_module(DynamicxEcatTool
 
 set_target_properties(DynamicxEcatTool PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )

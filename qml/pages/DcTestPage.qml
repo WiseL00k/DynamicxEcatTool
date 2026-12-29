@@ -113,8 +113,8 @@ Item {
                                 Layout.fillWidth: true
                                 text: qsTr("DC 同步测试")
                                 color: root.theme.textPrimary
-                                font.pixelSize: root.theme.fontTitle
-                                font.bold: true
+                                font.pixelSize: root.theme.fontSection
+                                font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                             }
 
@@ -379,7 +379,7 @@ Item {
                         Layout.preferredWidth: 210
                         theme: root.theme
                         padding: root.theme.space12
-                        backgroundColor: root.theme.surfaceMuted
+                        cornerRadius: root.theme.radiusMedium
 
                         ColumnLayout {
                             width: parent.width
@@ -399,7 +399,8 @@ Item {
                                 text: metricCard.modelData.value
                                 color: root.theme.textPrimary
                                 font.pixelSize: root.theme.fontSubtitle
-                                font.bold: true
+                                font.weight: Font.DemiBold
+                                font.features: { "tnum": 1 }
                                 elide: Text.ElideRight
                                 ToolTip.visible: valueHover.hovered && truncated
                                 ToolTip.text: text

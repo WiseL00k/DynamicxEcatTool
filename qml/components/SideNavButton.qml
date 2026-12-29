@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
 
 Button {
@@ -17,7 +18,7 @@ Button {
     focusPolicy: Qt.StrongFocus
     leftPadding: collapsed ? 0 : theme.space12
     rightPadding: collapsed ? 0 : theme.space12
-    implicitHeight: 44
+    implicitHeight: 42
 
     Accessible.name: text
     ToolTip.visible: collapsed && hovered
@@ -25,24 +26,12 @@ Button {
     ToolTip.delay: 450
 
     background: Rectangle {
-        radius: control.theme.radiusMedium
+        radius: 10
         color: control.selected
-               ? control.theme.selectedBackground
-               : control.down || control.hovered
-                 ? control.theme.controlHover
-                 : "transparent"
-        border.width: control.visualFocus ? 1 : 0
-        border.color: control.theme.accent
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: 3
-            height: 22
-            radius: 2
-            visible: control.selected
-            color: control.theme.accent
-        }
+               ? (control.down ? control.theme.accentPressed : control.theme.accent)
+               : control.down || control.hovered ? control.theme.controlBackground : "transparent"
+        border.width: control.visualFocus ? 2 : 0
+        border.color: control.selected ? control.theme.textOnAccent : control.theme.accent
 
         Behavior on color {
             ColorAnimation { duration: control.theme.animationFast }
@@ -52,23 +41,22 @@ Button {
     contentItem: RowLayout {
         spacing: control.theme.space10
 
-        Item { Layout.preferredWidth: control.collapsed ? 0 : control.theme.space2 }
-
-        Image {
+        Impl.IconImage {
             source: control.iconSource
-            sourceSize.width: 19
-            sourceSize.height: 19
-            Layout.preferredWidth: 19
-            Layout.preferredHeight: 19
-            opacity: control.selected ? 1.0 : 0.78
+            sourceSize.width: 20
+            sourceSize.height: 20
+            Layout.preferredWidth: 20
+            Layout.preferredHeight: 20
+            Layout.alignment: Qt.AlignCenter
+            color: control.selected ? control.theme.textOnAccent : control.theme.accent
         }
 
         Text {
             visible: !control.collapsed
             Layout.fillWidth: true
             text: control.text
-            color: control.selected ? control.theme.accentText : control.theme.textSecondary
-            font.pixelSize: control.theme.fontBody
+            color: control.selected ? control.theme.textOnAccent : control.theme.textPrimary
+            font.pixelSize: 14
             font.weight: control.selected ? Font.DemiBold : Font.Medium
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -80,6 +68,7 @@ Button {
             Layout.preferredHeight: 8
             radius: 4
             color: control.theme.success
+            border.color: control.selected ? control.theme.textOnAccent : "transparent"
         }
     }
 }

@@ -346,10 +346,11 @@ Pane {
 
             RowLayout {
                 Layout.fillWidth: true; spacing: root.theme.space8
-                TabBar {
+                AppTabBar {
+                    theme: root.theme
                     id: viewTabs; objectName: "canfdViewTabs"; Layout.preferredWidth: 220
-                    TabButton { text: qsTr("接收报文") }
-                    TabButton { text: qsTr("PDO 监视") }
+                    AppTabButton { theme: root.theme; text: qsTr("接收报文") }
+                    AppTabButton { theme: root.theme; text: qsTr("PDO 监视") }
                 }
                 AppComboBox { theme: root.theme; objectName: "canfdPdoSlave"; visible: viewTabs.currentIndex === 1; Layout.preferredWidth: 120; model: root.slaveChoices; textRole: "label"; valueRole: "position"; currentIndex: Math.max(0, root.slaveChoices.findIndex(function(item) { return item.position === root.selectedSlave })); onActivated: root.selectSlave(currentValue) }
                 StatusBadge {
@@ -364,7 +365,7 @@ Pane {
 
             Rectangle {
                 visible: viewTabs.currentIndex === 0; Layout.fillWidth: true; Layout.fillHeight: true
-                color: root.theme.surface; radius: root.theme.radiusMedium; border.color: root.theme.border; clip: true
+                color: root.theme.surface; radius: root.theme.radiusLarge; clip: true
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: root.theme.space8; spacing: 0
                     RowLayout {
@@ -393,7 +394,13 @@ Pane {
                             required property int dlc
                             required property string dataHex
                             width: ListView.view.width; height: 27
-                            color: index % 2 ? root.theme.surfaceMuted : "transparent"
+                            color: "transparent"
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: 1
+                                color: root.theme.border
+                            }
                             RowLayout {
                                 anchors.fill: parent; spacing: 8
                                 Label { text: frame.timestamp; Layout.preferredWidth: 145; font.family: "Consolas"; font.pixelSize: root.theme.fontBodySmall; color: root.theme.textSecondary; elide: Text.ElideRight }
